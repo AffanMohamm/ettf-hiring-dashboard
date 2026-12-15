@@ -1,0 +1,1335 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ETTF Hiring Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(135deg, #EEF2FF 0%, #F0FDF4 50%, #FFF7ED 100%);
+            min-height: 100vh;
+            color: #0F172A;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, h4, .font-display {
+            font-family: 'Outfit', sans-serif;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(226, 232, 240, 0.95);
+            box-shadow: 0 8px 24px -6px rgba(15, 23, 42, 0.06);
+        }
+        #eval-side-drawer {
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        #eval-side-drawer.closed {
+            transform: translateX(100%);
+        }
+        #eval-side-drawer.open {
+            transform: translateX(0);
+        }
+        @media print {
+            .no-print { display: none !important; }
+            body { background: #FFFFFF !important; }
+            .glass-card { box-shadow: none !important; border: 1px solid #E2E8F0 !important; break-inside: avoid; }
+        }
+    </style>
+</head>
+<body class="pb-14">
+
+    <header class="no-print sticky top-0 z-30 bg-gradient-to-r from-indigo-700 via-purple-700 to-pink-600 text-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-white/20 backdrop-blur-md flex items-center justify-center font-display font-extrabold text-xl border border-white/30 shrink-0">
+                    E
+                </div>
+                <div class="min-w-0">
+                    <h1 class="font-display font-bold text-lg sm:text-xl tracking-tight leading-none truncate">ETTF Hiring Dashboard</h1>
+                    <p class="text-[11px] text-indigo-100 mt-0.5 truncate">Candidate Profiles, Uploaded Documents & Interviewer Evaluation</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <button onclick="openEvalSideDrawer()" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs sm:text-sm shadow-md flex items-center gap-2 transition cursor-pointer">
+                    <span>📝 Evaluation</span>
+                    <span id="header-param-count" class="px-2 py-0.5 rounded-full bg-slate-900 text-amber-300 text-[11px] font-extrabold">0</span>
+                </button>
+
+                <button onclick="toggleDirectoryModal()" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs sm:text-sm border border-white/30 flex items-center gap-1.5 transition cursor-pointer">
+                    <span>👥 Candidates</span>
+                    <span id="candidate-count-badge" class="px-2 py-0.5 rounded-full bg-white text-indigo-800 font-extrabold text-xs">1</span>
+                </button>
+
+                <button onclick="toggleDocsModal()" class="px-3.5 py-2 rounded-xl bg-cyan-400/25 hover:bg-cyan-400/35 text-white font-bold text-xs sm:text-sm border border-cyan-200/40 flex items-center gap-1.5 transition cursor-pointer">
+                    <span>📂 Documents</span>
+                    <span id="doc-count-badge" class="px-2 py-0.5 rounded-full bg-white text-indigo-800 font-extrabold text-xs">2</span>
+                </button>
+
+                <button onclick="toggleUploadModal()" class="px-3.5 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-xs sm:text-sm shadow-sm flex items-center gap-1 transition cursor-pointer">
+                    <span>+ Upload Docs</span>
+                </button>
+
+                <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-slate-900/30 hover:bg-slate-900/50 text-white font-semibold text-xs border border-white/20 transition cursor-pointer">
+                    Print
+                </button>
+            </div>
+        </div>
+
+        <div class="bg-indigo-950/45 border-t border-white/10">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex items-center gap-2 overflow-x-auto">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-200 shrink-0 mr-1">Candidates:</span>
+                <div id="quick-candidate-pills" class="flex items-center gap-2"></div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
+
+        <!-- Top Hero + Compensation Row -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+            <div class="lg:col-span-7 rounded-3xl bg-gradient-to-br from-indigo-600 via-blue-600 to-cyan-500 text-white p-6 shadow-xl relative overflow-hidden flex items-center">
+                <div class="absolute -right-10 -top-10 w-44 h-44 rounded-full bg-white/10 blur-xl"></div>
+                <div class="relative flex flex-col sm:flex-row items-start sm:items-center gap-5 w-full min-w-0">
+                    <div id="hero-avatar" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white text-indigo-700 font-display font-extrabold text-2xl sm:text-3xl flex items-center justify-center shadow-lg shrink-0 border-4 border-white/40">
+                        YB
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-3 py-0.5 rounded-full bg-amber-400 text-slate-900 font-bold text-xs uppercase tracking-wide" id="badge-position">Training Officer</span>
+                            <span class="px-3 py-0.5 rounded-full bg-emerald-400/25 border border-emerald-200/40 text-emerald-50 font-semibold text-xs" id="badge-joining">Ready to Join</span>
+                        </div>
+                        <h2 id="cand-name" class="font-display text-2xl sm:text-3xl font-extrabold mt-1.5 tracking-tight break-words">YOGARAJAN B</h2>
+                        <p id="cand-tagline" class="text-blue-100 text-xs sm:text-sm font-medium mt-0.5 break-words"></p>
+                        <div class="mt-3.5 flex flex-wrap gap-2 text-xs font-medium text-white/95">
+                            <span class="bg-white/15 px-3 py-1.5 rounded-xl backdrop-blur-sm break-all" id="cand-phone"></span>
+                            <span class="bg-white/15 px-3 py-1.5 rounded-xl backdrop-blur-sm break-all" id="cand-email"></span>
+                            <span class="bg-white/15 px-3 py-1.5 rounded-xl backdrop-blur-sm break-words" id="cand-loc"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-5 glass-card rounded-3xl p-6 border-t-4 border-emerald-500 flex flex-col justify-between min-w-0">
+                <div>
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full">Compensation & Status</span>
+                        <span class="text-xs font-semibold text-slate-400 shrink-0" id="form-date"></span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3 mt-4">
+                        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 min-w-0">
+                            <p class="text-[11px] font-bold text-slate-500 uppercase">Current Salary</p>
+                            <p id="sal-current" class="font-display text-lg sm:text-xl font-extrabold text-slate-800 mt-0.5 truncate"></p>
+                            <p id="sal-annual" class="text-[11px] text-emerald-600 font-semibold mt-0.5 truncate"></p>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200/70 min-w-0">
+                            <p class="text-[11px] font-bold text-emerald-700 uppercase">Expected Salary</p>
+                            <p id="sal-expected" class="font-display text-lg sm:text-xl font-extrabold text-emerald-700 mt-0.5 truncate"></p>
+                            <p id="sal-growth" class="text-[11px] text-teal-700 font-semibold mt-0.5 truncate"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-3 border-t border-slate-100">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Attached Candidate Files</span>
+                        <button onclick="toggleDocsModal()" class="text-[11px] font-bold text-indigo-600 hover:underline cursor-pointer">View All Documents →</button>
+                    </div>
+                    <div id="inline-doc-badges" class="flex flex-wrap gap-2"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Bento Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <div class="lg:col-span-4 space-y-5 min-w-0">
+                <div class="glass-card rounded-3xl p-6 border-t-4 border-indigo-500">
+                    <h3 class="font-display font-bold text-base text-slate-900 mb-3 flex items-center gap-2">
+                        <span class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold text-sm shrink-0">★</span>
+                        <span>Executive Profile Summary</span>
+                    </h3>
+                    <p id="cand-summary" class="text-xs sm:text-[13px] text-slate-600 leading-relaxed break-words"></p>
+                </div>
+
+                <div class="glass-card rounded-3xl p-6 border-t-4 border-amber-500 bg-gradient-to-b from-amber-50/40 to-white">
+                    <h3 class="font-display font-bold text-base text-slate-900 mb-3 flex items-center gap-2">
+                        <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center font-bold text-sm shrink-0">🏆</span>
+                        <span>Highlights & Achievements</span>
+                    </h3>
+                    <ul id="cand-achievements" class="space-y-2.5"></ul>
+                </div>
+
+                <div class="glass-card rounded-3xl p-6 border-t-4 border-purple-500">
+                    <h3 class="font-display font-bold text-base text-slate-900 mb-3 flex items-center gap-2">
+                        <span class="w-7 h-7 rounded-lg bg-purple-100 text-purple-600 flex items-center justify-center font-bold text-sm shrink-0">🎯</span>
+                        <span>Career Focus</span>
+                    </h3>
+                    <div id="cand-goals" class="space-y-2.5 text-xs"></div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-5 glass-card rounded-3xl p-6 border-t-4 border-blue-500 min-w-0">
+                <div class="flex items-center justify-between gap-2 mb-4">
+                    <h3 class="font-display font-bold text-base text-slate-900 flex items-center gap-2 min-w-0">
+                        <span class="w-7 h-7 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-sm shrink-0">💼</span>
+                        <span class="truncate">Career & Experience Timeline</span>
+                    </h3>
+                    <span class="text-[11px] font-bold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-full shrink-0" id="exp-badge">Experience</span>
+                </div>
+                <div id="cand-experience" class="space-y-3.5"></div>
+            </div>
+
+            <div class="lg:col-span-3 space-y-5 min-w-0">
+                <div class="glass-card rounded-3xl p-5 border-t-4 border-pink-500">
+                    <h3 class="font-display font-bold text-sm text-slate-900 mb-3 flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-lg bg-pink-100 text-pink-600 flex items-center justify-center text-xs shrink-0">⚡</span>
+                        <span>Core Competencies</span>
+                    </h3>
+                    <div id="cand-skills" class="flex flex-wrap gap-1.5"></div>
+                </div>
+
+                <div class="glass-card rounded-3xl p-5 border-t-4 border-cyan-500">
+                    <h3 class="font-display font-bold text-sm text-slate-900 mb-3 flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-lg bg-cyan-100 text-cyan-600 flex items-center justify-center text-xs shrink-0">🛠️</span>
+                        <span>Technical & Software Tools</span>
+                    </h3>
+                    <div id="cand-tools" class="flex flex-wrap gap-1.5"></div>
+                </div>
+
+                <div class="glass-card rounded-3xl p-5 border-t-4 border-teal-500">
+                    <h3 class="font-display font-bold text-sm text-slate-900 mb-3 flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-lg bg-teal-100 text-teal-600 flex items-center justify-center text-xs shrink-0">🎓</span>
+                        <span>Education & Qualifications</span>
+                    </h3>
+                    <div id="cand-education" class="space-y-2.5"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dossier Row -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch">
+            <div class="glass-card rounded-3xl p-6 border-l-4 border-rose-500 min-w-0">
+                <h3 class="font-display font-bold text-xs mb-3 uppercase tracking-wider text-rose-600">Personal & Statutory Details</h3>
+                <div id="cand-personal" class="grid grid-cols-2 gap-2.5 text-xs"></div>
+            </div>
+
+            <div class="glass-card rounded-3xl p-6 border-l-4 border-amber-500 min-w-0">
+                <h3 class="font-display font-bold text-xs mb-3 uppercase tracking-wider text-amber-600">Family Particulars</h3>
+                <div id="cand-family" class="space-y-2 text-xs"></div>
+            </div>
+
+            <div class="glass-card rounded-3xl p-6 border-l-4 border-indigo-500 min-w-0">
+                <h3 class="font-display font-bold text-xs mb-3 uppercase tracking-wider text-indigo-600">Verified References</h3>
+                <div id="cand-references" class="space-y-2 text-xs"></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- EVALUATION SIDE BLOCK PANEL -->
+    <aside id="eval-side-drawer" class="no-print closed fixed top-0 right-0 z-50 h-screen w-full sm:w-[580px] md:w-[660px] bg-white shadow-2xl border-l-4 border-purple-600 flex flex-col">
+        <div class="bg-gradient-to-r from-indigo-700 via-purple-700 to-fuchsia-600 text-white p-5 shrink-0">
+            <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 font-extrabold text-[10px] uppercase tracking-wider">Context-Aware Assessment</span>
+                        <span id="drawer-doc-badge" class="hidden px-2.5 py-0.5 rounded-full bg-white/20 text-white font-bold text-[10px] truncate max-w-[200px]">Document Loaded</span>
+                    </div>
+                    <h2 id="drawer-form-title" class="font-display text-lg sm:text-xl font-extrabold mt-1 truncate">Interviewer Evaluation Sheet</h2>
+                    <p class="text-xs text-purple-100 mt-0.5 truncate">
+                        Candidate: <strong id="drawer-cand-name" class="text-amber-300">YOGARAJAN B</strong> • Post: <strong id="drawer-cand-post" class="text-cyan-200">Training Officer</strong>
+                    </p>
+                </div>
+                <button onclick="closeEvalSideDrawer()" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-lg flex items-center justify-center cursor-pointer transition shrink-0">
+                    &times;
+                </button>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-white/20 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                    <label class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs shadow-sm cursor-pointer flex items-center gap-1.5 transition">
+                        <span>📄 Upload Form (.DOCX / .PDF)</span>
+                        <input type="file" accept=".docx,.pdf" class="hidden" onchange="handleEvalFileUpload(this)">
+                    </label>
+
+                    <button onclick="focusCustomBuilder()" class="px-3.5 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-xs shadow-sm cursor-pointer flex items-center gap-1.5 transition">
+                        <span>+ Add Parameter / Question</span>
+                    </button>
+                </div>
+
+                <div id="drawer-score-pill" class="hidden px-3 py-1.5 rounded-xl bg-slate-900/50 border border-white/25 text-xs font-extrabold text-amber-300">
+                    Total: <span id="drawer-earned-score">0</span> / <span id="drawer-max-score">0</span>
+                </div>
+            </div>
+
+            <div id="eval-upload-progress" class="hidden mt-3 px-3 py-2 rounded-xl bg-slate-950/60 border border-amber-300/50 text-xs text-amber-200 font-semibold flex items-center gap-2">
+                <span class="animate-spin inline-block">⏳</span>
+                <span id="eval-upload-progress-text">Extracting sentences & fields from document...</span>
+            </div>
+        </div>
+
+        <div class="p-5 overflow-y-auto flex-1 space-y-5 bg-gradient-to-b from-slate-50 to-white">
+            <div class="rounded-2xl p-3.5 bg-gradient-to-r from-indigo-50 via-blue-50 to-cyan-50 border border-indigo-200/80 space-y-2.5 text-xs">
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                    <div class="min-w-0">
+                        <span class="block text-[10px] font-bold uppercase text-indigo-500">Candidate Name</span>
+                        <span id="ctx-cand-name" class="font-display font-bold text-slate-900 truncate block">YOGARAJAN B</span>
+                    </div>
+                    <div class="min-w-0">
+                        <span class="block text-[10px] font-bold uppercase text-indigo-500">Post / Trade Applied</span>
+                        <span id="ctx-cand-post" class="font-display font-bold text-slate-900 truncate block">Training Officer</span>
+                    </div>
+                    <div class="col-span-2 sm:col-span-1">
+                        <span class="block text-[10px] font-bold uppercase text-indigo-500">Assessment Date</span>
+                        <input type="date" id="ctx-eval-date" onchange="saveEvalMeta()" class="mt-0.5 px-2 py-0.5 rounded-lg bg-white border border-indigo-200 text-xs font-semibold text-slate-800 focus:outline-none">
+                    </div>
+                </div>
+
+                <div id="marks-completion-banner" class="hidden pt-2 border-t border-indigo-200/70 flex flex-wrap items-center justify-between gap-2">
+                    <span id="marks-completion-label" class="font-bold text-xs"></span>
+                    <span id="marks-completion-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold"></span>
+                </div>
+            </div>
+
+            <div id="custom-builder-card" class="rounded-2xl p-4 bg-gradient-to-br from-fuchsia-50 via-purple-50 to-indigo-50 border-2 border-fuchsia-200 shadow-xs">
+                <div class="flex items-center justify-between mb-2">
+                    <h3 class="font-display font-bold text-sm text-fuchsia-950">Add Custom Parameter or Interview Question</h3>
+                    <span class="text-[10px] font-bold text-fuchsia-700 bg-white px-2 py-0.5 rounded-full border border-fuchsia-200">Interviewer Wish</span>
+                </div>
+                <div class="space-y-2.5">
+                    <input type="text" id="custom-param-name" placeholder="Parameter / Question Title (e.g. Hands-on Practical / Question 1)" class="w-full px-3 py-2 rounded-xl bg-white border border-fuchsia-200 text-xs font-medium focus:outline-none focus:border-fuchsia-500">
+                    <textarea id="custom-param-question" rows="2" placeholder="Describe what to check or write the interview question..." class="w-full px-3 py-2 rounded-xl bg-white border border-fuchsia-200 text-xs focus:outline-none focus:border-fuchsia-500"></textarea>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Field Type</label>
+                            <select id="custom-param-type" class="w-full px-2.5 py-1.5 rounded-xl bg-white border border-fuchsia-200 text-xs font-semibold focus:outline-none">
+                                <option value="marks">Scored Parameter (Marks Awarded)</option>
+                                <option value="status">Screening Check (Pass / Fail / Pending)</option>
+                                <option value="notes">Question / Observation Box</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Max Marks (for Scored)</label>
+                            <input type="number" id="custom-param-max" value="10" min="1" max="500" class="w-full px-2.5 py-1.5 rounded-xl bg-white border border-fuchsia-200 text-xs font-bold focus:outline-none">
+                        </div>
+                    </div>
+                    <button onclick="addCustomEvaluationItem()" class="w-full py-2 rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 hover:opacity-95 text-white font-display font-bold text-xs shadow-sm cursor-pointer transition">
+                        + Add to Candidate Assessment
+                    </button>
+                </div>
+            </div>
+
+            <div class="space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <h3 class="font-display font-bold text-xs uppercase tracking-wider text-slate-800">Assessment Sections, Parameters & Questions</h3>
+                        <p id="assessment-source-subtitle" class="text-[11px] text-slate-500 truncate">Upload a Word (.docx) or PDF (.pdf / scanned pen-written) assessment form above.</p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <span id="custom-items-badge" class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[10px] font-extrabold">0 Items</span>
+                        <button id="btn-clear-items" onclick="clearAllEvaluationItems()" class="hidden text-[11px] font-bold text-rose-600 hover:underline cursor-pointer">Clear All</button>
+                    </div>
+                </div>
+                <div id="custom-evaluation-items" class="space-y-3"></div>
+            </div>
+
+            <div class="rounded-2xl p-4 bg-white border border-slate-200 shadow-xs space-y-3">
+                <h3 class="font-display font-bold text-xs uppercase tracking-wider text-emerald-700">Panel / Interviewer Final Remarks</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Panel Members / Interviewer</label>
+                        <input type="text" id="eval-interviewer-name" oninput="saveEvalMeta()" placeholder="Enter panel names..." class="w-full px-3 py-1.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Panel Decision</label>
+                        <select id="eval-overall-decision" onchange="saveEvalMeta()" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold bg-slate-50 focus:outline-none focus:border-emerald-500">
+                            <option value="In Progress">In Progress</option>
+                            <option value="Recommended">Recommended</option>
+                            <option value="Reserve">Reserve</option>
+                            <option value="Hold pending verification">Hold Pending Verification</option>
+                            <option value="Not recommended">Not Recommended</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Strengths, Gaps & Conditions</label>
+                    <textarea id="eval-overall-notes" oninput="saveEvalMeta()" rows="3" placeholder="Record overall strengths, gaps, pending documents, or remarks for this candidate..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-emerald-500"></textarea>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MODALS -->
+    <div id="directory-modal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-3xl w-full p-6 sm:p-8 shadow-2xl border border-slate-100 max-h-[85vh] flex flex-col">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+                <div>
+                    <h3 class="font-display text-xl font-extrabold text-slate-900">List of Candidates</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Select any candidate to view their profile and assessment form.</p>
+                </div>
+                <button onclick="toggleDirectoryModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold cursor-pointer">&times;</button>
+            </div>
+            <div class="mt-4">
+                <input type="text" id="candidate-search" oninput="renderCandidateDirectory()" placeholder="Search candidate by name or role..." class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-500">
+            </div>
+            <div id="candidate-directory-list" class="mt-4 space-y-3 overflow-y-auto pr-1 flex-1"></div>
+            <div class="mt-5 pt-4 border-t border-slate-100 flex justify-between items-center">
+                <button onclick="resetAllCandidates()" class="text-xs font-semibold text-rose-600 hover:underline cursor-pointer">Reset Default Sample</button>
+                <button onclick="toggleDirectoryModal(); toggleUploadModal();" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-sm cursor-pointer">
+                    + Add New Candidate
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="docs-modal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-3xl w-full p-6 sm:p-8 shadow-2xl border border-slate-100 max-h-[85vh] flex flex-col">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+                <div>
+                    <h3 class="font-display text-xl font-extrabold text-slate-900">List of Uploaded Documents</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">All uploaded resumes, application forms, and Word/PDF assessment sheets.</p>
+                </div>
+                <button onclick="toggleDocsModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold cursor-pointer">&times;</button>
+            </div>
+            <div id="uploaded-docs-list" class="mt-4 space-y-3 overflow-y-auto pr-1 flex-1"></div>
+            <div id="raw-doc-viewer" class="hidden mt-4 p-4 rounded-2xl bg-slate-900 text-slate-100 text-xs font-mono max-h-48 overflow-y-auto">
+                <div class="flex items-center justify-between mb-2 pb-2 border-b border-slate-700">
+                    <span id="raw-doc-title" class="font-bold text-amber-400">Document Preview</span>
+                    <button onclick="document.getElementById('raw-doc-viewer').classList.add('hidden')" class="text-slate-400 hover:text-white">Close Preview</button>
+                </div>
+                <pre id="raw-doc-content" class="whitespace-pre-wrap leading-relaxed text-[11px]"></pre>
+            </div>
+            <div class="mt-5 pt-4 border-t border-slate-100 flex justify-end">
+                <button onclick="toggleDocsModal()" class="px-5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="upload-modal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-slate-100">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+                <div>
+                    <h3 class="font-display text-xl font-extrabold text-slate-900">Upload Candidate Documents</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Upload Resume (.PDF) + Filled Application Form (.DOCX / .PDF with OCR) to add a candidate.</p>
+                </div>
+                <button onclick="toggleUploadModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold cursor-pointer">&times;</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6">
+                <label class="border-2 border-dashed border-indigo-300 hover:border-indigo-500 bg-indigo-50/50 rounded-2xl p-5 text-center cursor-pointer transition flex flex-col items-center justify-center">
+                    <span class="text-3xl mb-2">📄</span>
+                    <span class="font-display font-bold text-sm text-indigo-900">1. Upload Resume (.PDF)</span>
+                    <span id="resume-file-label" class="text-xs text-indigo-600 mt-1">Click to select Resume PDF</span>
+                    <input type="file" id="file-resume" accept=".pdf" class="hidden" onchange="handleFileLabel(this, 'resume-file-label')">
+                </label>
+                <label class="border-2 border-dashed border-emerald-300 hover:border-emerald-500 bg-emerald-50/50 rounded-2xl p-5 text-center cursor-pointer transition flex flex-col items-center justify-center">
+                    <span class="text-3xl mb-2">📋</span>
+                    <span class="font-display font-bold text-sm text-emerald-900">2. Upload Filled Form (.DOCX / .PDF)</span>
+                    <span id="form-file-label" class="text-xs text-emerald-600 mt-1">Click to select Filled Form DOCX or PDF</span>
+                    <input type="file" id="file-form" accept=".docx,.pdf" class="hidden" onchange="handleFileLabel(this, 'form-file-label')">
+                </label>
+            </div>
+            <div id="parse-status" class="hidden mt-4 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800 font-medium">
+                Extracting sentences (including OCR for scanned/handwritten PDFs)...
+            </div>
+            <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-end gap-2">
+                <button onclick="toggleUploadModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">Cancel</button>
+                <button onclick="processUploadedFiles()" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-bold text-xs shadow-md cursor-pointer">
+                    Save & Display Candidate
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+        function createBlankEvaluation() {
+            return {
+                formTitle: "Interviewer Evaluation Sheet",
+                sourceFileName: "",
+                usedResumeFallback: false,
+                evalDate: new Date().toISOString().split('T')[0],
+                interviewerName: "",
+                decision: "In Progress",
+                overallNotes: "",
+                items: []
+            };
+        }
+
+        const defaultYogarajan = {
+            id: "cand-yogarajan-01",
+            name: "YOGARAJAN B",
+            position: "Training Officer",
+            joining: "Ready to Join",
+            tagline: "Technical Trainer & Senior Sales / Design Engineer • 6+ Years Experience",
+            phone: "8946017084",
+            email: "yogarajanbaskar@gmail.com",
+            location: "382, Thattanguttai Village, Gudiyatham Tk, Vellore - 635806",
+            formDate: "10-12-2026",
+            currentSalary: "₹29,054",
+            annualSalary: "₹3,78,784 / annum",
+            expectedSalary: "₹42,000",
+            salaryGrowth: "1 Yr: ₹63,000 | 5 Yr: ₹1,00,000 /mo",
+            expTotal: "5 Roles Listed",
+            evaluation: createBlankEvaluation(),
+            documents: [
+                {
+                    fileName: "1_YOGARAJAN_Resume.pdf",
+                    docType: "Resume (PDF)",
+                    uploadedAt: "15-12-2026 12:00 PM",
+                    rawText: "YOGARAJAN B | Technical Trainer & Senior Sales Engineer / Design Engineer | Phone: 8946017084 | Email: yogarajanbaskar@gmail.com"
+                },
+                {
+                    fileName: "1_YOGARAJAN B _filled form.docx",
+                    docType: "Application Form (DOCX)",
+                    uploadedAt: "15-12-2026 12:00 PM",
+                    rawText: "APPLICATION FORM | Position: Training Officer | Name: Yogarajan B"
+                }
+            ],
+            summary: "Tool & Die Maker, Technical Sales Engineer, and Technical Trainer with 6+ years of experience in tooling, plastic moulding, manufacturing, and skill development.",
+            achievements: [
+                "Best Stall Design & Sales Activity – ComPlast Expo 2024, Sri Lanka",
+                "Best Stall Design & Sales Support – Arabplast Expo 2025, Dubai, UAE",
+                "Mentored Gold Award-winning student teams at CCQCC 2026, QCFI Chennai Chapter"
+            ],
+            goals: [
+                { term: "Target Role", text: "Training Officer — mentoring technical trainees and guiding practical engineering projects." }
+            ],
+            experience: [
+                {
+                    role: "Training Officer (Technical Trainer)",
+                    org: "Nettur Technical Training Foundation (NTTF), Vellore",
+                    period: "05-2025 – 12-2026",
+                    highlights: "Delivered theory, practical & workshop training; mentored diploma & TN-TWD trainees; conducted CUMI & DOTE projects."
+                },
+                {
+                    role: "Design Engineer & Sales Executive",
+                    org: "Extreme Feed Screw Coating Pvt Ltd, Chennai",
+                    period: "2023 – 2025",
+                    highlights: "Developed precision screws & coating solutions; site drafting, costing, technical sales, and exhibition stall design."
+                }
+            ],
+            skills: ["Technical Training", "Tool & Die Making", "Mould Design", "3D Printing", "Precision Machining", "Team Leadership"],
+            tools: ["AutoCAD", "NX CAD", "SolidWorks", "Fusion 360", "Creo", "MS Excel & PPT"],
+            education: [
+                { degree: "Diploma in Tool & Die Making", inst: "NTTF, Vellore", year: "2017–2020 • CGPA: 7.23" },
+                { degree: "Diploma in Product Design", inst: "CADD Centre, Gudiyatham", year: "2021–2022" }
+            ],
+            personal: [
+                { label: "DOB / Age", val: "05-01-2000 (26 Yrs)" },
+                { label: "Marital Status", val: "Single" },
+                { label: "Blood Group", val: "B +ve" },
+                { label: "Languages", val: "Tamil, English, Hindi" }
+            ],
+            family: [{ rel: "Father", name: "Baskar M (63)", detail: "Mason" }],
+            references: [{ name: "Mr. Gopalakrishnan S", pos: "Manager, NTTF Vellore", phone: "9940303612" }]
+        };
+
+        let candidatesList = JSON.parse(localStorage.getItem('ettf_candidates_final_v1')) || [defaultYogarajan];
+        let activeCandidateId = localStorage.getItem('ettf_active_final_v1') || candidatesList[0].id;
+
+        function saveState() {
+            localStorage.setItem('ettf_candidates_final_v1', JSON.stringify(candidatesList));
+            localStorage.setItem('ettf_active_final_v1', activeCandidateId);
+        }
+
+        function getActiveCandidate() {
+            const c = candidatesList.find(c => c.id === activeCandidateId) || candidatesList[0];
+            if (!c.evaluation) c.evaluation = createBlankEvaluation();
+            if (!Array.isArray(c.evaluation.items)) c.evaluation.items = [];
+            return c;
+        }
+
+        function openEvalSideDrawer() {
+            renderEvaluationDrawer();
+            document.getElementById('eval-side-drawer').classList.remove('closed');
+            document.getElementById('eval-side-drawer').classList.add('open');
+        }
+
+        function closeEvalSideDrawer() {
+            document.getElementById('eval-side-drawer').classList.remove('open');
+            document.getElementById('eval-side-drawer').classList.add('closed');
+        }
+
+        function focusCustomBuilder() {
+            document.getElementById('custom-builder-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            document.getElementById('custom-param-name').focus();
+        }
+
+        function normalizeSpacedWords(text) {
+            return (text || "").replace(/\b(?:[A-Za-z]\s+){2,}[A-Za-z]\b/g, match => match.replace(/\s+/g, ""));
+        }
+
+        function cleanLine(str) {
+            return normalizeSpacedWords(str || "")
+                .replace(/\s*\|\s*/g, " ")
+                .replace(/^[•●▪■◦\-–—]+\s*/, "")
+                .replace(/\s+([,.;:!?])/g, "$1")
+                .replace(/\(\s+/g, "(")
+                .replace(/\s+\)/g, ")")
+                .replace(/\s{2,}/g, " ")
+                .trim();
+        }
+
+        async function extractPdfTextWithSentencesAndOCR(file, progressCallback) {
+            const arrayBuffer = await file.arrayBuffer();
+            const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+            let fullLines = [];
+
+            for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+                if (progressCallback) progressCallback(`Reading page ${pageNum} of ${pdf.numPages}...`);
+                const page = await pdf.getPage(pageNum);
+                const textContent = await page.getTextContent();
+
+                const rowsMap = new Map();
+                textContent.items.forEach(item => {
+                    const str = item.str.trim();
+                    if (!str) return;
+                    const y = Math.round(item.transform[5] / 5) * 5;
+                    if (!rowsMap.has(y)) rowsMap.set(y, []);
+                    rowsMap.get(y).push({ x: item.transform[4], str });
+                });
+
+                const sortedYs = Array.from(rowsMap.keys()).sort((a, b) => b - a);
+                let pageLines = sortedYs.map(y => {
+                    const rowItems = rowsMap.get(y).sort((a, b) => a.x - b.x);
+                    return cleanLine(rowItems.map(r => r.str).join(" "));
+                }).filter(Boolean);
+
+                const digitalCharCount = pageLines.join('').replace(/\s/g, '').length;
+
+                if (digitalCharCount < 40 && window.Tesseract) {
+                    if (progressCallback) progressCallback(`Running OCR on page ${pageNum} of ${pdf.numPages}...`);
+                    const viewport = page.getViewport({ scale: 2.2 });
+                    const canvas = document.createElement('canvas');
+                    canvas.width = viewport.width;
+                    canvas.height = viewport.height;
+                    const ctx = canvas.getContext('2d');
+                    await page.render({ canvasContext: ctx, viewport }).promise;
+
+                    const ocrResult = await Tesseract.recognize(canvas, 'eng');
+                    const ocrLines = ocrResult.data.text
+                        .split('\n')
+                        .map(l => cleanLine(l))
+                        .filter(l => l.length > 1);
+                    fullLines.push(...ocrLines);
+                } else {
+                    fullLines.push(...pageLines);
+                }
+            }
+
+            return fullLines.join('\n');
+        }
+
+        async function extractDocxText(file) {
+            const arrayBuffer = await file.arrayBuffer();
+            const result = await mammoth.extractRawText({ arrayBuffer });
+            return result.value.split('\n').map(l => cleanLine(l)).filter(Boolean).join('\n');
+        }
+
+        function extractPersonName(lines, fileName) {
+            for (const l of lines) {
+                const m = l.match(/^(?:Candidate\s*Name|Name)\s*(?:Mr\/Mrs\/Ms\.)?\s*:?\s*([A-Za-z][A-Za-z\s\.]{1,35})$/i);
+                if (m && m[1]) {
+                    const cand = cleanLine(m[1]);
+                    if (!/molding|resume|curriculum|summary|contact/i.test(cand)) return cand.toUpperCase();
+                }
+            }
+
+            const forbiddenWords = /\b(resume|cv|curriculum|vitae|summary|objective|contact|email|phone|mobile|address|experience|work|education|skills|hobbies|molding|tooling|engineering|technician|engineer|manager|analyst|officer|trainer|chennai|vellore|coimbatore|india|profile)\b/i;
+            for (const l of lines.slice(0, 12)) {
+                const candidate = cleanLine(l);
+                if (!candidate || candidate.length < 3 || candidate.length > 36) continue;
+                if (candidate.includes('@') || /http|www\.|linkedin/i.test(candidate)) continue;
+                if (/\d{4,}/.test(candidate)) continue;
+                if (forbiddenWords.test(candidate)) continue;
+
+                if (/^[A-Z][a-zA-Z]{1,18}(?:\s+\.?[A-Z][a-zA-Z]{0,18}){0,3}\.?$/.test(candidate)) {
+                    return candidate.toUpperCase();
+                }
+            }
+
+            const cleanFile = (fileName || "Candidate")
+                .replace(/\.(pdf|docx)$/i, "")
+                .replace(/^\d+[_-\s]*/, "")
+                .replace(/[_-]?resume[_-]?\d*/gi, "")
+                .replace(/[_-]?filled\s*form[_-]?\d*/gi, "")
+                .replace(/[_-]+/g, " ")
+                .trim();
+
+            return (cleanFile || "Candidate").toUpperCase();
+        }
+
+        // =========================================================================
+        // COMPLETE, UNIFIED CANDIDATE & RESUME PARSER (ALL VARIABLES DEFINED)
+        // =========================================================================
+        function parseNewCandidate(resumeFile, resumeText, formFile, formText) {
+            const primaryFileName = resumeFile ? resumeFile.name : formFile.name;
+            const combined = normalizeSpacedWords(`${formText}\n${resumeText}`);
+            const lines = combined.split('\n').map(l => cleanLine(l)).filter(Boolean);
+
+            const grab = (regex, fallback = "") => {
+                const m = combined.match(regex);
+                return m && m[1] ? cleanLine(m[1]) : fallback;
+            };
+
+            // 1. Name, Phone, Email, Location, Role
+            const name = extractPersonName(lines, primaryFileName);
+            const phone = grab(/(\+?\d{1,3}[\s-]?\d{10}|\b\d{10}\b)/, "Not Provided");
+            const email = grab(/([a-zA-Z0-9._-]+@[a-zA-Z0-9._-]+\.[a-zA-Z0-9_-]+)/i, "Not Provided");
+            const cityMatch = combined.match(/\b(Chennai|Coimbatore|Vellore|Pondicherry|Sri City|Bengaluru|Hyderabad|Madurai|Mumbai|Delhi|Thiruvalam|Sulur|Sriperumbudur|Ambattur|Guindy|Tambaram)\b/i);
+            const location = grab(/Present Address\s*([^\n]+)/i, cityMatch ? `${cityMatch[0]}, India` : "India");
+
+            const roleMatch = combined.match(/\b(Assistant Manager|Assistant Engineer|Junior Engineer|Training Officer|Technical Trainer|AI Engineer|Data Analyst|Trade Analyst|Design Engineer|Production Engineer|Quality Engineer|Maintenance Engineer|Technician|Software Engineer|Engineer|Manager|Analyst|Developer)\b/i);
+            const position = grab(/Position applied for:\s*([A-Za-z\s\/]+)/i, "").replace('✓', '').trim()
+                || (roleMatch ? roleMatch[0] : "Applicant");
+
+            // 2. Regex helpers for sections
+            const dateRangeRe = /\b(?:(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s*)?(?:19|20)\d{2}\s*(?:-|–|—|to)\s*(?:(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s*)?(?:(?:19|20)\d{2}|present|current|till\s*date|now)\b/i;
+            const roleKeywordRe = /\b(senior|sr\.?|junior|jr\.?|lead|principal|assistant|associate)?\s*(software|data|ai|ml|machine learning|trade|design|production|maintenance|quality|test|automation|full\s*stack|frontend|backend|cloud|devops|training|technical)?\s*(engineer|analyst|developer|officer|trainer|instructor|technician|specialist|consultant|manager|supervisor|executive|intern|trainee)\b/i;
+            const eduOnlyRe = /\b(b\.?\s*e\.?|b\.?\s*tech|m\.?\s*e\.?|m\.?\s*tech|b\.?\s*sc|m\.?\s*sc|bca|mca|mba|sslc|hsc|10th|12th|high school diploma|diploma|degree\s*:|university|institute|college|school|cgpa)\b/i;
+
+            const summaryLines = [];
+            const experienceRoles = [];
+            const educationList = [];
+            const skillLines = [];
+            const highlightLines = [];
+
+            let activeSection = "summary";
+            let currentExpCard = null;
+
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i];
+                const lowHeading = line.toLowerCase().replace(/[^a-z\s]/g, "").trim();
+
+                // Detect Section Headings
+                if (/^(summary|professional summary|career summary|objective|career objective|profile|about me)$/.test(lowHeading)) {
+                    activeSection = "summary";
+                    continue;
+                }
+                if (/^(experience|work experience|employment|employment history|work history|career history|professional experience)$/.test(lowHeading)) {
+                    activeSection = "experience";
+                    continue;
+                }
+                if (/^(education|educational qualification|academic qualification|academic background|qualifications)$/.test(lowHeading)) {
+                    if (currentExpCard) { experienceRoles.push(currentExpCard); currentExpCard = null; }
+                    activeSection = "education";
+                    continue;
+                }
+                if (/^(skills|technical skills|core competencies|key skills)$/.test(lowHeading)) {
+                    if (currentExpCard) { experienceRoles.push(currentExpCard); currentExpCard = null; }
+                    activeSection = "skills";
+                    continue;
+                }
+                if (/^(achievements|awards|certifications|honors|projects|hobbies|interests)$/.test(lowHeading)) {
+                    if (currentExpCard) { experienceRoles.push(currentExpCard); currentExpCard = null; }
+                    activeSection = "highlights";
+                    continue;
+                }
+
+                // Skip contact/name noise
+                if (line.includes('@') || /linkedin\.com|http/i.test(line) || /^\+?\d[\d\s-]{8,}$/.test(line) || line.toUpperCase() === name) {
+                    continue;
+                }
+
+                // Education check
+                if (eduOnlyRe.test(line) && !/worked|handled|maintained|monitored|designed|developed|trained|mentored/i.test(line)) {
+                    const yrMatch = line.match(/\(\s*([^)]+)\s*\)|\b(?:19|20)\d{2}(?:\s*[-–]\s*(?:19|20)\d{2})?\b/);
+                    educationList.push({
+                        degree: line,
+                        inst: "Academic Qualification",
+                        year: yrMatch ? (yrMatch[1] || yrMatch[0]) : "Verified"
+                    });
+                    continue;
+                }
+
+                // Experience Role + Date detection
+                const hasDate = dateRangeRe.test(line);
+                const hasRole = roleKeywordRe.test(line) && !eduOnlyRe.test(line);
+
+                if ((hasDate && (hasRole || line.length < 130)) || (activeSection === "experience" && hasRole && line.length < 110)) {
+                    if (currentExpCard) experienceRoles.push(currentExpCard);
+                    const dateMatch = line.match(dateRangeRe);
+                    const period = dateMatch ? dateMatch[0].trim() : "Experience";
+                    const withoutDate = cleanLine(line.replace(dateRangeRe, "").replace(/\(\s*\)/g, ""));
+                    const parts = withoutDate.split(/\s+(?:-|–|—)\s+|\s+at\s+/i).map(p => p.trim()).filter(Boolean);
+
+                    currentExpCard = {
+                        role: parts[0] || withoutDate || position,
+                        org: parts.slice(1).join(" • ") || "Organization",
+                        period: period,
+                        bullets: []
+                    };
+                    activeSection = "experience";
+                    continue;
+                }
+
+                if (currentExpCard && currentExpCard.period === "Experience" && hasDate && line.length < 60) {
+                    currentExpCard.period = line.match(dateRangeRe)[0].trim();
+                    continue;
+                }
+
+                // Route line to active bucket
+                if (activeSection === "experience" && currentExpCard) {
+                    if (currentExpCard.bullets.length < 6) currentExpCard.bullets.push(line);
+                } else if (activeSection === "experience") {
+                    currentExpCard = {
+                        role: position,
+                        org: "Work Experience",
+                        period: "Listed in Resume",
+                        bullets: [line]
+                    };
+                } else if (activeSection === "skills") {
+                    skillLines.push(line);
+                } else if (activeSection === "highlights") {
+                    highlightLines.push(line);
+                } else {
+                    if (summaryLines.length < 5) summaryLines.push(line);
+                }
+
+                // Also capture high-impact award/achievement lines anywhere
+                if (/\b(award|gold|silver|best|certified|certification|expo|ccqcc|qcfi|achieved|reduced|improved)\b/i.test(line) && line.length < 220) {
+                    highlightLines.push(line);
+                }
+            }
+
+            if (currentExpCard) experienceRoles.push(currentExpCard);
+
+            // 3. Build Summary
+            let summary = summaryLines.join(" ").trim();
+            if (!summary) {
+                summary = `${name} — ${position} profile extracted from ${primaryFileName}.`;
+            }
+            if (summary.length > 380) summary = summary.substring(0, 377).trim() + "...";
+
+            // 4. Build Experience Array
+            const formattedExperience = experienceRoles.length > 0
+                ? experienceRoles.slice(0, 6).map(r => ({
+                    role: r.role || position,
+                    org: r.org || "Organization",
+                    period: r.period || "Experience",
+                    highlights: r.bullets.length > 0 ? r.bullets.join(" • ") : "Responsibilities recorded in resume."
+                }))
+                : [{
+                    role: position,
+                    org: "Extracted from Resume",
+                    period: "Resume Overview",
+                    highlights: summary
+                }];
+
+            // 5. Build Technical & Software Tools (Safely defined!)
+            const knownTools = ["SolidWorks", "AutoCAD", "NX CAD", "Fusion 360", "Creo", "CATIA", "ANSYS", "CNC", "5S", "TPM", "Kaizen", "SPC", "PFMEA", "Python", "SQL", "Power BI", "Tableau", "MS Office", "Excel", "PowerPoint", "Streamlit", "NLP", "LLM", "RAG"];
+            const foundTools = knownTools.filter(t => new RegExp(`\\b${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(combined));
+            const tools = foundTools.length > 0 ? foundTools : ["Engineering & Office Tools"];
+
+            // 6. Build Skills
+            const skills = Array.from(new Set(
+                skillLines
+                    .flatMap(s => s.split(/[,•]+/))
+                    .map(s => cleanLine(s))
+                    .filter(s => s.length > 2 && s.length < 70 && !/^(skills|experience|education|contact|hobbies)$/i.test(s))
+            )).slice(0, 12);
+
+            if (skills.length === 0) {
+                skills.push(...(foundTools.length > 0 ? foundTools : ["Domain Expertise", "Problem Solving", "Teamwork"]));
+            }
+
+            // 7. Build Education
+            const education = educationList.length > 0
+                ? educationList.slice(0, 6)
+                : [{ degree: "Qualification details in uploaded resume", inst: "See Attached File", year: "Verified" }];
+
+            // 8. Build Highlights & Achievements
+            let achievements = Array.from(new Set(highlightLines)).slice(0, 5);
+            if (achievements.length === 0) {
+                formattedExperience.forEach(exp => {
+                    if (exp.highlights && exp.highlights.length > 15) {
+                        achievements.push(`${exp.role}: ${exp.highlights.split(" • ")[0]}`);
+                    }
+                });
+            }
+            if (achievements.length === 0) {
+                achievements = [summary];
+            }
+
+            // 9. Career Focus
+            const goals = [
+                {
+                    term: "Target Role",
+                    text: `${position} — applying ${tools.slice(0, 4).join(", ")} and core domain skills in ${location}.`
+                }
+            ];
+
+            // 10. Statutory & Form fields
+            const dob = grab(/Date of Birth:\s*([\d-]+)/i, "N/A");
+            const age = grab(/Age:\s*(\d+)/i, "");
+            const blood = grab(/Blood group\s*([A-Za-z0-9\+\-]+)/i, "N/A");
+            const uan = grab(/UAN No\.?:\s*(\d+)/i, "N/A");
+            const pan = grab(/PAN No\.?:\s*([A-Z0-9]{10})/i, "N/A");
+            const curSal = grab(/Last Salary drawn\s*([\d,]+)/i, grab(/per month\s*([\d,]+)/i, "N/A"));
+            const expSal = grab(/at present\s*([\d,]+)/i, "Negotiable");
+
+            const nowStr = new Date().toLocaleString();
+            const docs = [];
+            if (resumeFile) {
+                docs.push({
+                    fileName: resumeFile.name,
+                    docType: "Resume (PDF)",
+                    uploadedAt: nowStr,
+                    rawText: resumeText
+                });
+            }
+            if (formFile) {
+                docs.push({
+                    fileName: formFile.name,
+                    docType: formFile.name.toLowerCase().endsWith('.pdf') ? "Application Form (PDF / OCR)" : "Application Form (DOCX)",
+                    uploadedAt: nowStr,
+                    rawText: formText
+                });
+            }
+
+            return {
+                id: "cand-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+                name: name,
+                position: position,
+                joining: "Immediate / As Discussed",
+                tagline: `${position} • ${formattedExperience.length} Role(s) Extracted from ${docs.map(d => d.docType).join(' & ')}`,
+                phone: phone,
+                email: email,
+                location: location,
+                formDate: new Date().toLocaleDateString(),
+                currentSalary: curSal !== "N/A" ? `₹${curSal}` : "N/A",
+                annualSalary: curSal !== "N/A" ? "From Application Form" : "Not Listed in Resume",
+                expectedSalary: expSal !== "Negotiable" ? `₹${expSal}` : "Negotiable",
+                salaryGrowth: "As per role & discussion",
+                expTotal: `${formattedExperience.length} Role(s) Listed`,
+                evaluation: createBlankEvaluation(),
+                documents: docs,
+                summary: summary,
+                achievements: achievements,
+                goals: goals,
+                experience: formattedExperience,
+                skills: skills,
+                tools: tools,
+                education: education,
+                personal: [
+                    { label: "DOB / Age", val: age ? `${dob} (${age} Yrs)` : dob },
+                    { label: "Blood Group", val: blood },
+                    { label: "UAN No.", val: uan },
+                    { label: "PAN No.", val: pan }
+                ],
+                family: [{ rel: "Details", name: formFile ? "Check Uploaded Form" : "Not in Resume PDF", detail: "Inspect Document" }],
+                references: [{ name: "Reference Contacts", pos: formFile ? "Check Uploaded Form" : "Not in Resume PDF", phone: "Inspect Document" }]
+            };
+        }
+
+        async function processUploadedFiles() {
+            const resumeFile = document.getElementById('file-resume').files[0];
+            const formFile = document.getElementById('file-form').files[0];
+
+            if (!resumeFile && !formFile) {
+                alert("Please select at least one file (Resume PDF or Filled Form DOCX/PDF) to upload.");
+                return;
+            }
+
+            const statusEl = document.getElementById('parse-status');
+            statusEl.classList.remove('hidden');
+
+            try {
+                const resumeText = resumeFile ? await extractPdfTextWithSentencesAndOCR(resumeFile, m => statusEl.textContent = m) : "";
+                let formText = "";
+                if (formFile) {
+                    formText = formFile.name.toLowerCase().endsWith('.pdf')
+                        ? await extractPdfTextWithSentencesAndOCR(formFile, m => statusEl.textContent = m)
+                        : await extractDocxText(formFile);
+                }
+
+                const newCandidate = parseNewCandidate(resumeFile, resumeText, formFile, formText);
+
+                candidatesList.unshift(newCandidate);
+                activeCandidateId = newCandidate.id;
+                saveState();
+                renderAll();
+                renderEvaluationDrawer();
+
+                document.getElementById('file-resume').value = "";
+                document.getElementById('file-form').value = "";
+                document.getElementById('resume-file-label').textContent = "Click to select Resume PDF";
+                document.getElementById('form-file-label').textContent = "Click to select Filled Form DOCX or PDF";
+                statusEl.classList.add('hidden');
+                toggleUploadModal();
+            } catch (err) {
+                alert("Error reading file: " + err.message);
+                statusEl.classList.add('hidden');
+            }
+        }
+
+        function resetAllCandidates() {
+            candidatesList = [defaultYogarajan];
+            activeCandidateId = defaultYogarajan.id;
+            saveState();
+            renderAll();
+            renderCandidateDirectory();
+            renderEvaluationDrawer();
+        }
+
+        function renderAll() {
+            renderNavigationBars();
+            renderDashboard();
+        }
+
+        function switchCandidate(id) {
+            activeCandidateId = id;
+            saveState();
+            renderAll();
+            renderEvaluationDrawer();
+        }
+
+        function deleteCandidate(id, event) {
+            event.stopPropagation();
+            if (candidatesList.length <= 1) {
+                alert("At least one candidate must remain.");
+                return;
+            }
+            candidatesList = candidatesList.filter(c => c.id !== id);
+            if (activeCandidateId === id) activeCandidateId = candidatesList[0].id;
+            saveState();
+            renderAll();
+            renderEvaluationDrawer();
+        }
+
+        function renderNavigationBars() {
+            const active = getActiveCandidate();
+            const ev = active.evaluation || createBlankEvaluation();
+            document.getElementById('header-param-count').textContent = (ev.items ? ev.items.length : 0);
+            document.getElementById('candidate-count-badge').textContent = candidatesList.length;
+
+            const totalDocs = candidatesList.reduce((acc, c) => acc + (c.documents ? c.documents.length : 0), 0);
+            document.getElementById('doc-count-badge').textContent = totalDocs;
+
+            document.getElementById('quick-candidate-pills').innerHTML = candidatesList.map(c => {
+                const isSelected = c.id === active.id;
+                return `
+                    <button onclick="switchCandidate('${c.id}')" class="px-3 py-1 rounded-full text-xs font-bold transition shrink-0 cursor-pointer flex items-center gap-1.5 ${
+                        isSelected 
+                        ? 'bg-amber-400 text-slate-900 shadow-sm' 
+                        : 'bg-white/10 hover:bg-white/20 text-white'
+                    }">
+                        <span>${c.name}</span>
+                        <span class="opacity-75 text-[10px]">(${c.position})</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderDashboard() {
+            const d = getActiveCandidate();
+            document.getElementById('cand-name').textContent = d.name;
+            document.getElementById('badge-position').textContent = d.position;
+            document.getElementById('badge-joining').textContent = d.joining;
+            document.getElementById('cand-tagline').textContent = d.tagline;
+            document.getElementById('cand-phone').textContent = `📞 ${d.phone}`;
+            document.getElementById('cand-email').textContent = `✉️ ${d.email}`;
+            document.getElementById('cand-loc').textContent = `📍 ${d.location}`;
+
+            const initials = d.name.split(' ').map(w => w.replace(/[^A-Za-z]/g, '')[0] || '').join('').substring(0, 2).toUpperCase();
+            document.getElementById('hero-avatar').textContent = initials || 'CN';
+
+            document.getElementById('form-date').textContent = `Form Date: ${d.formDate}`;
+            document.getElementById('sal-current').innerHTML = `${d.currentSalary} <span class="text-xs font-medium text-slate-500">/mo</span>`;
+            document.getElementById('sal-annual').textContent = d.annualSalary;
+            document.getElementById('sal-expected').innerHTML = `${d.expectedSalary} <span class="text-xs font-medium">/mo</span>`;
+            document.getElementById('sal-growth').textContent = d.salaryGrowth;
+            document.getElementById('exp-badge').textContent = d.expTotal || "Experience";
+            document.getElementById('cand-summary').textContent = d.summary;
+
+            document.getElementById('inline-doc-badges').innerHTML = (d.documents || []).map((doc, idx) => `
+                <button onclick="inspectDocument('${d.id}', ${idx})" class="px-2.5 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1.5 border cursor-pointer transition min-w-0 ${
+                    doc.fileName.toLowerCase().endsWith('.pdf')
+                    ? 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100'
+                    : 'bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100'
+                }">
+                    <span>${doc.fileName.toLowerCase().endsWith('.pdf') ? '📄' : '📋'}</span>
+                    <span class="truncate max-w-[180px]">${doc.fileName}</span>
+                </button>
+            `).join('');
+
+            document.getElementById('cand-achievements').innerHTML = (d.achievements || []).map(a => `
+                <li class="flex items-start gap-2 text-xs text-slate-700 bg-white p-2.5 rounded-xl border border-amber-200/60 break-words">
+                    <span class="text-amber-500 font-bold mt-0.5 shrink-0">✦</span>
+                    <span class="min-w-0">${a}</span>
+                </li>
+            `).join('');
+
+            document.getElementById('cand-goals').innerHTML = (d.goals || []).map(g => `
+                <div class="p-2.5 rounded-xl bg-purple-50/70 border border-purple-100 break-words">
+                    <span class="font-bold text-purple-700">${g.term}:</span>
+                    <span class="text-slate-600"> ${g.text}</span>
+                </div>
+            `).join('');
+
+            document.getElementById('cand-experience').innerHTML = (d.experience || []).map(exp => `
+                <div class="p-3.5 rounded-2xl bg-slate-50/90 border border-slate-200/70 hover:border-blue-300 transition min-w-0">
+                    <div class="flex flex-wrap items-start justify-between gap-1.5">
+                        <h4 class="font-display font-bold text-sm text-slate-900 break-words">${exp.role}</h4>
+                        <span class="px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700 font-bold text-[11px] shrink-0">${exp.period}</span>
+                    </div>
+                    <p class="text-xs font-semibold text-indigo-600 mt-0.5 break-words">${exp.org}</p>
+                    <p class="text-xs text-slate-600 mt-1.5 leading-relaxed break-words">${exp.highlights}</p>
+                </div>
+            `).join('');
+
+            const pillColors = [
+                'bg-pink-50 text-pink-700 border-pink-200',
+                'bg-indigo-50 text-indigo-700 border-indigo-200',
+                'bg-emerald-50 text-emerald-700 border-emerald-200',
+                'bg-amber-50 text-amber-700 border-amber-200',
+                'bg-purple-50 text-purple-700 border-purple-200'
+            ];
+            document.getElementById('cand-skills').innerHTML = (d.skills || []).map((s, i) => `
+                <span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border break-words ${pillColors[i % pillColors.length]}">${s}</span>
+            `).join('');
+
+            document.getElementById('cand-tools').innerHTML = (d.tools || []).map(t => `
+                <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-cyan-50 text-cyan-800 border border-cyan-200">${t}</span>
+            `).join('');
+
+            document.getElementById('cand-education').innerHTML = (d.education || []).map(ed => `
+                <div class="p-2.5 rounded-xl bg-teal-50/60 border border-teal-100 min-w-0">
+                    <p class="font-bold text-xs text-slate-900 break-words">${ed.degree}</p>
+                    <p class="text-[11px] text-teal-700 font-medium break-words">${ed.inst}</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">${ed.year}</p>
+                </div>
+            `).join('');
+
+            document.getElementById('cand-personal').innerHTML = (d.personal || []).map(p => `
+                <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100 min-w-0">
+                    <span class="block text-[10px] font-bold text-slate-400 uppercase">${p.label}</span>
+                    <span class="font-semibold text-slate-800 break-words">${p.val}</span>
+                </div>
+            `).join('');
+
+            document.getElementById('cand-family').innerHTML = (d.family || []).map(f => `
+                <div class="flex items-start justify-between gap-2 p-2.5 rounded-xl bg-amber-50/50 border border-amber-100 min-w-0">
+                    <div class="min-w-0">
+                        <span class="font-bold text-amber-800">${f.rel}:</span>
+                        <span class="font-semibold text-slate-800 break-words"> ${f.name}</span>
+                    </div>
+                    <span class="text-[11px] text-slate-600 font-medium shrink-0">${f.detail}</span>
+                </div>
+            `).join('');
+
+            document.getElementById('cand-references').innerHTML = (d.references || []).map(r => `
+                <div class="p-2.5 rounded-xl bg-indigo-50/50 border border-indigo-100 flex items-center justify-between gap-2 min-w-0">
+                    <div class="min-w-0">
+                        <p class="font-bold text-slate-900 truncate">${r.name}</p>
+                        <p class="text-[11px] text-slate-500 truncate">${r.pos}</p>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-lg bg-white text-indigo-700 font-bold text-[11px] border border-indigo-200 shrink-0">📞 ${r.phone}</span>
+                </div>
+            `).join('');
+        }
+
+        function renderCandidateDirectory() {
+            const query = (document.getElementById('candidate-search').value || '').toLowerCase();
+            const filtered = candidatesList.filter(c => c.name.toLowerCase().includes(query) || c.position.toLowerCase().includes(query));
+            document.getElementById('candidate-directory-list').innerHTML = filtered.map(c => {
+                const isActive = c.id === activeCandidateId;
+                const dec = (c.evaluation && c.evaluation.decision) || "In Progress";
+                return `
+                    <div onclick="switchCandidate('${c.id}'); toggleDirectoryModal();" class="p-4 rounded-2xl border transition cursor-pointer flex flex-wrap items-center justify-between gap-3 ${isActive ? 'bg-indigo-50/80 border-indigo-400 shadow-xs' : 'bg-slate-50/70 border-slate-200 hover:border-indigo-300'}">
+                        <div class="flex items-center gap-3.5 min-w-0">
+                            <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-indigo-600 to-purple-600 text-white font-display font-bold flex items-center justify-center text-base shrink-0">${c.name.substring(0, 2).toUpperCase()}</div>
+                            <div class="min-w-0">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h4 class="font-display font-bold text-sm text-slate-900 truncate">${c.name}</h4>
+                                    <span class="px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 text-[10px] font-bold">${dec}</span>
+                                </div>
+                                <p class="text-xs font-semibold text-indigo-600 mt-0.5 truncate">${c.position} • ${c.expectedSalary}/mo Expected</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="switchCandidate('${c.id}'); toggleDirectoryModal(); openEvalSideDrawer();" class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold cursor-pointer">Open Evaluation</button>
+                            ${candidatesList.length > 1 ? `<button onclick="deleteCandidate('${c.id}', event)" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold">Delete</button>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderUploadedDocsList() {
+            const allDocs = [];
+            candidatesList.forEach(c => (c.documents || []).forEach((doc, idx) => allDocs.push({ candidateId: c.id, candidateName: c.name, position: c.position, docIndex: idx, ...doc })));
+            document.getElementById('uploaded-docs-list').innerHTML = allDocs.map(item => `
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span class="w-10 h-10 rounded-xl flex items-center justify-center text-lg font-bold shrink-0 ${item.fileName.toLowerCase().endsWith('.pdf') ? 'bg-rose-100 text-rose-600' : 'bg-blue-100 text-blue-600'}">${item.fileName.toLowerCase().endsWith('.pdf') ? '📄' : '📋'}</span>
+                        <div class="min-w-0">
+                            <h4 class="font-bold text-sm text-slate-900 truncate">${item.fileName}</h4>
+                            <p class="text-xs text-slate-600 truncate">Candidate: <strong class="text-indigo-700">${item.candidateName}</strong> (${item.position})</p>
+                            <p class="text-[11px] text-slate-400">Type: ${item.docType} • Uploaded: ${item.uploadedAt}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="showRawText('${item.candidateId}', ${item.docIndex})" class="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold cursor-pointer">Inspect Text</button>
+                        <button onclick="switchCandidate('${item.candidateId}'); toggleDocsModal();" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer">Open Profile</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function showRawText(candidateId, docIndex) {
+            const cand = candidatesList.find(c => c.id === candidateId);
+            if (!cand || !cand.documents[docIndex]) return;
+            const doc = cand.documents[docIndex];
+            document.getElementById('raw-doc-title').textContent = `${doc.fileName} (${cand.name})`;
+            document.getElementById('raw-doc-content').textContent = doc.rawText || "No raw text extracted.";
+            document.getElementById('raw-doc-viewer').classList.remove('hidden');
+        }
+
+        function inspectDocument(candidateId, docIndex) { toggleDocsModal(); showRawText(candidateId, docIndex); }
+        function toggleDirectoryModal() { const el = document.getElementById('directory-modal'); el.classList.toggle('hidden'); if (!el.classList.contains('hidden')) renderCandidateDirectory(); }
+        function toggleDocsModal() { const el = document.getElementById('docs-modal'); el.classList.toggle('hidden'); if (!el.classList.contains('hidden')) renderUploadedDocsList(); }
+        function toggleUploadModal() { document.getElementById('upload-modal').classList.toggle('hidden'); }
+        function handleFileLabel(input, labelId) { if (input.files && input.files[0]) document.getElementById(labelId).textContent = `Selected: ${input.files[0].name}`; }
+        function renderAll() { renderNavigationBars(); renderDashboard(); }
+
+        // Evaluation drawer functions
+        async function handleEvalFileUpload(input) {
+            const file = input.files[0];
+            if (!file) return;
+            const progBox = document.getElementById('eval-upload-progress');
+            const progText = document.getElementById('eval-upload-progress-text');
+            progBox.classList.remove('hidden');
+            progText.textContent = `Processing "${file.name}"...`;
+
+            try {
+                const cand = getActiveCandidate();
+                const isPdf = file.name.toLowerCase().endsWith('.pdf');
+                const rawText = isPdf
+                    ? await extractPdfTextWithSentencesAndOCR(file, m => progText.textContent = m)
+                    : await extractDocxText(file);
+
+                const sentences = rawText.split('\n').map(l => cleanLine(l)).filter(l => l.length > 4);
+                const parsedItems = sentences.slice(0, 20).map((sent, idx) => {
+                    const numMatch = sent.match(/\b(\d{1,3})\s*(?:marks?)?\s*$/i);
+                    const hasStatus = /\b(pass|fail|pending|eligible)\b/i.test(sent);
+                    return {
+                        id: `eval-item-${idx}-${Date.now()}`,
+                        section: "Assessment Item",
+                        title: sent,
+                        prompt: "",
+                        type: numMatch ? "marks" : (hasStatus ? "status" : "notes"),
+                        maxMarks: numMatch ? parseFloat(numMatch[1]) : 10,
+                        score: "",
+                        status: "Pending",
+                        notes: ""
+                    };
+                });
+
+                cand.documents.push({
+                    fileName: file.name,
+                    docType: isPdf ? "Assessment Form (PDF)" : "Assessment Form (DOCX)",
+                    uploadedAt: new Date().toLocaleString(),
+                    rawText: rawText
+                });
+
+                cand.evaluation.formTitle = file.name.replace(/\.(docx|pdf)$/i, '');
+                cand.evaluation.sourceFileName = file.name;
+                cand.evaluation.items = parsedItems;
+                saveState();
+                renderAll();
+                renderEvaluationDrawer();
+            } catch (err) {
+                alert("Error reading assessment form: " + err.message);
+            } finally {
+                progBox.classList.add('hidden');
+                input.value = "";
+            }
+        }
+
+        function addCustomEvaluationItem() {
+            const title = document.getElementById('custom-param-name').value.trim();
+            const prompt = document.getElementById('custom-param-question').value.trim();
+            const type = document.getElementById('custom-param-type').value;
+            const maxMarks = parseFloat(document.getElementById('custom-param-max').value) || 10;
+            if (!title && !prompt) { alert("Please enter a parameter title or interview question."); return; }
+            const cand = getActiveCandidate();
+            cand.evaluation.items.push({ id: "item-" + Date.now() + "-" + Math.floor(Math.random() * 1000), section: "Custom Interviewer Parameter", title: title || "Custom Question", prompt, type, maxMarks, score: "", status: "Pending", notes: "" });
+            document.getElementById('custom-param-name').value = "";
+            document.getElementById('custom-param-question').value = "";
+            saveState(); renderEvaluationDrawer(); renderNavigationBars();
+        }
+        function updateItemField(itemId, field, value) { const cand = getActiveCandidate(); const item = cand.evaluation.items.find(i => i.id === itemId); if (item) { item[field] = value; saveState(); if (field === 'score') renderEvaluationDrawer(); } }
+        function deleteEvaluationItem(itemId) { const cand = getActiveCandidate(); cand.evaluation.items = cand.evaluation.items.filter(i => i.id !== itemId); saveState(); renderEvaluationDrawer(); renderNavigationBars(); }
+        function clearAllEvaluationItems() { const cand = getActiveCandidate(); cand.evaluation.items = []; cand.evaluation.sourceFileName = ""; cand.evaluation.formTitle = "Interviewer Evaluation Sheet"; saveState(); renderEvaluationDrawer(); renderNavigationBars(); }
+        function saveEvalMeta() { const cand = getActiveCandidate(); cand.evaluation.evalDate = document.getElementById('ctx-eval-date').value; cand.evaluation.interviewerName = document.getElementById('eval-interviewer-name').value; cand.evaluation.decision = document.getElementById('eval-overall-decision').value; cand.evaluation.overallNotes = document.getElementById('eval-overall-notes').value; saveState(); }
+        function renderEvaluationDrawer() {
+            const cand = getActiveCandidate(); const ev = cand.evaluation;
+            document.getElementById('drawer-form-title').textContent = ev.formTitle || "Interviewer Evaluation Sheet";
+            document.getElementById('drawer-cand-name').textContent = cand.name;
+            document.getElementById('drawer-cand-post').textContent = cand.position;
+            document.getElementById('ctx-cand-name').textContent = cand.name;
+            document.getElementById('ctx-cand-post').textContent = cand.position;
+            document.getElementById('ctx-eval-date').value = ev.evalDate || new Date().toISOString().split('T')[0];
+            const docBadge = document.getElementById('drawer-doc-badge');
+            const subtitle = document.getElementById('assessment-source-subtitle');
+            if (ev.sourceFileName) { docBadge.textContent = `📄 ${ev.sourceFileName}`; docBadge.classList.remove('hidden'); subtitle.textContent = `Loaded from "${ev.sourceFileName}" for ${cand.name}`; }
+            else { docBadge.classList.add('hidden'); subtitle.textContent = `Upload a Word (.docx) or PDF (.pdf) assessment form above for ${cand.name}.`; }
+            document.getElementById('custom-items-badge').textContent = `${ev.items.length} Items`;
+            document.getElementById('header-param-count').textContent = ev.items.length;
+            const clearBtn = document.getElementById('btn-clear-items');
+            if (ev.items.length > 0) clearBtn.classList.remove('hidden'); else clearBtn.classList.add('hidden');
+            const scoredItems = (ev.items || []).filter(i => i.type === 'marks');
+            const pill = document.getElementById('drawer-score-pill');
+            const banner = document.getElementById('marks-completion-banner');
+            if (scoredItems.length > 0) {
+                let earned = 0, maxTotal = 0, filledCount = 0;
+                scoredItems.forEach(i => { const hasVal = i.score !== "" && i.score !== null && !isNaN(parseFloat(i.score)); if (hasVal) { filledCount++; earned += parseFloat(i.score); } maxTotal += parseFloat(i.maxMarks) || 0; });
+                const unfilledCount = scoredItems.length - filledCount;
+                document.getElementById('drawer-earned-score').textContent = Math.round(earned * 10) / 10;
+                document.getElementById('drawer-max-score').textContent = maxTotal;
+                pill.classList.remove('hidden'); banner.classList.remove('hidden');
+                if (unfilledCount === 0) {
+                    document.getElementById('marks-completion-label').textContent = `All ${scoredItems.length} Marks Awarded fields are filled.`;
+                    document.getElementById('marks-completion-label').className = "font-bold text-xs text-emerald-700";
+                    document.getElementById('marks-completion-badge').textContent = `✓ Form Complete (${filledCount}/${scoredItems.length})`;
+                    document.getElementById('marks-completion-badge').className = "px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-600 text-white";
+                } else {
+                    document.getElementById('marks-completion-label').textContent = `${unfilledCount} Marks Awarded field(s) still empty (not closed).`;
+                    document.getElementById('marks-completion-label').className = "font-bold text-xs text-rose-700";
+                    document.getElementById('marks-completion-badge').textContent = `⚠️ ${filledCount}/${scoredItems.length} Filled • ${unfilledCount} Open`;
+                    document.getElementById('marks-completion-badge').className = "px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-600 text-white";
+                }
+            } else { pill.classList.add('hidden'); banner.classList.add('hidden'); }
+            const itemsContainer = document.getElementById('custom-evaluation-items');
+            if (ev.items.length === 0) {
+                itemsContainer.innerHTML = `<div class="p-5 rounded-2xl border-2 border-dashed border-slate-300 text-center text-xs text-slate-500">No assessment parameters loaded for <strong>${cand.name}</strong> yet.<br>Click <strong>📄 Upload Form (.DOCX / .PDF)</strong> or add your own parameters above.</div>`;
+            } else {
+                itemsContainer.innerHTML = ev.items.map(item => {
+                    const isMarks = item.type === 'marks';
+                    const isFilled = isMarks && item.score !== "" && item.score !== null && !isNaN(parseFloat(item.score));
+                    let cardBorderClass = isMarks ? (isFilled ? "border-emerald-300 border-l-4 border-l-emerald-500 bg-emerald-50/25" : "border-rose-300 border-l-4 border-l-rose-500 bg-rose-50/35") : "border-slate-200 border-l-4 border-l-indigo-500 bg-white";
+                    let controlHtml = '';
+                    if (isMarks) {
+                        controlHtml = `<div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl border ${isFilled ? "bg-emerald-50 border-emerald-300" : "bg-rose-100/80 border-rose-300"}"><div class="flex items-center gap-2"><span class="text-[11px] font-extrabold">Marks Awarded:</span><span class="px-2 py-0.5 rounded-full text-white text-[10px] font-extrabold ${isFilled ? "bg-emerald-600" : "bg-rose-600"}">${isFilled ? "✓ Filled" : "⚠️ Not Filled (Open)"}</span></div><div class="flex items-center gap-1.5"><input type="number" step="0.5" min="0" max="${item.maxMarks}" value="${item.score || ''}" onchange="updateItemField('${item.id}', 'score', this.value)" onblur="updateItemField('${item.id}', 'score', this.value)" placeholder="—" class="w-20 px-2.5 py-1 rounded-lg border text-xs font-extrabold text-center focus:outline-none ${isFilled ? "bg-white border-emerald-500 text-emerald-700" : "bg-white border-rose-500 text-rose-700"}"><span class="text-xs font-extrabold text-slate-700">/ ${item.maxMarks}</span></div></div>`;
+                    } else if (item.type === 'status') {
+                        controlHtml = `<div class="mt-2.5 flex flex-wrap items-center gap-1.5"><span class="text-[10px] font-bold uppercase text-slate-400 mr-1">Status:</span>${['Pass', 'Fail', 'Pending'].map(st => `<button onclick="updateItemField('${item.id}', 'status', '${st}'); renderEvaluationDrawer();" class="px-3 py-1 rounded-lg text-[11px] font-bold border cursor-pointer transition ${item.status === st ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 text-slate-700 border-slate-200'}">${st}</button>`).join('')}</div>`;
+                    }
+                    return `<div class="p-4 rounded-2xl border shadow-2xs transition ${cardBorderClass}"><div class="flex items-start justify-between gap-2"><div>${item.section ? `<span class="inline-block text-[10px] font-extrabold uppercase tracking-wider text-purple-600 mb-0.5">${item.section}</span>` : ''}<h4 class="font-display font-bold text-xs sm:text-sm text-slate-900">${item.title}</h4>${item.prompt ? `<p class="text-xs text-slate-600 mt-0.5 leading-relaxed">${item.prompt}</p>` : ''}</div><button onclick="deleteEvaluationItem('${item.id}')" class="text-[11px] font-bold text-rose-500 hover:text-rose-700 cursor-pointer shrink-0">Remove</button></div>${controlHtml}<textarea oninput="updateItemField('${item.id}', 'notes', this.value)" rows="2" placeholder="Enter notes for ${cand.name}..." class="mt-2.5 w-full px-3 py-1.5 rounded-xl bg-white/90 border border-slate-200 text-xs focus:outline-none focus:border-indigo-500">${item.notes || ''}</textarea></div>`;
+                }).join('');
+            }
+            document.getElementById('eval-interviewer-name').value = ev.interviewerName || "";
+            document.getElementById('eval-overall-decision').value = ev.decision || "In Progress";
+            document.getElementById('eval-overall-notes').value = ev.overallNotes || "";
+        }
+
+        renderAll();
+    </script>
+</body>
+</html>
