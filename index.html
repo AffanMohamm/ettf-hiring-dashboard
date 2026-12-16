@@ -69,7 +69,7 @@
 
                 <button onclick="toggleDocsModal()" class="px-3.5 py-2 rounded-xl bg-cyan-400/25 hover:bg-cyan-400/35 text-white font-bold text-xs sm:text-sm border border-cyan-200/40 flex items-center gap-1.5 transition cursor-pointer">
                     <span>📂 Documents</span>
-                    <span id="doc-count-badge" class="px-2 py-0.5 rounded-full bg-white text-indigo-800 font-extrabold text-xs">5</span>
+                    <span id="doc-count-badge" class="px-2 py-0.5 rounded-full bg-white text-indigo-800 font-extrabold text-xs">8</span>
                 </button>
 
                 <button onclick="toggleUploadModal()" class="px-3.5 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-xs sm:text-sm shadow-sm flex items-center gap-1 transition cursor-pointer">
@@ -138,8 +138,8 @@
 
                 <div class="mt-4 pt-3 border-t border-slate-100">
                     <div class="flex items-center justify-between mb-1.5">
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Attached Candidate Files</span>
-                        <button onclick="toggleDocsModal()" class="text-[11px] font-bold text-indigo-600 hover:underline cursor-pointer">View All Documents →</button>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Candidate Resume</span>
+                        <button onclick="toggleDocsModal()" class="text-[11px] font-bold text-indigo-600 hover:underline cursor-pointer">Open All Documents (Resume & Filled Form) →</button>
                     </div>
                     <div id="inline-doc-badges" class="flex flex-wrap gap-2"></div>
                 </div>
@@ -364,7 +364,7 @@
         </div>
     </aside>
 
-    <!-- MODALS -->
+    <!-- MODAL 1: LIST OF CANDIDATES -->
     <div id="directory-modal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-3xl w-full p-6 sm:p-8 shadow-2xl border border-slate-100 max-h-[85vh] flex flex-col">
             <div class="flex items-center justify-between pb-4 border-b border-slate-100">
@@ -387,44 +387,69 @@
         </div>
     </div>
 
+    <!-- MODAL 2: LIST OF UPLOADED DOCUMENTS (With In-Place Formatted Document Viewer) -->
     <div id="docs-modal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-3xl w-full p-6 sm:p-8 shadow-2xl border border-slate-100 max-h-[85vh] flex flex-col">
+        <div class="bg-white rounded-3xl max-w-4xl w-full p-6 sm:p-8 shadow-2xl border border-slate-100 max-h-[88vh] flex flex-col">
             <div class="flex items-center justify-between pb-4 border-b border-slate-100">
                 <div>
                     <h3 class="font-display text-xl font-extrabold text-slate-900">List of Uploaded Documents</h3>
-                    <p class="text-xs text-slate-500 mt-0.5">All uploaded resumes, application forms, and Word/PDF assessment sheets.</p>
+                    <p class="text-xs text-slate-500 mt-0.5">Open any candidate's Resume (PDF/DOCX) or Filled Application Form directly below.</p>
                 </div>
                 <button onclick="toggleDocsModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold cursor-pointer">&times;</button>
             </div>
-            <div id="uploaded-docs-list" class="mt-4 space-y-3 overflow-y-auto pr-1 flex-1"></div>
-            <div id="raw-doc-viewer" class="hidden mt-4 p-4 rounded-2xl bg-slate-900 text-slate-100 text-xs font-mono max-h-48 overflow-y-auto">
-                <div class="flex items-center justify-between mb-2 pb-2 border-b border-slate-700">
-                    <span id="raw-doc-title" class="font-bold text-amber-400">Document Preview</span>
-                    <button onclick="document.getElementById('raw-doc-viewer').classList.add('hidden')" class="text-slate-400 hover:text-white">Close Preview</button>
-                </div>
-                <pre id="raw-doc-content" class="whitespace-pre-wrap leading-relaxed text-[11px]"></pre>
+
+            <!-- Filter by Candidate -->
+            <div class="mt-3 flex flex-wrap items-center gap-2">
+                <input type="text" id="doc-search-input" oninput="renderUploadedDocsList()" placeholder="Filter documents by candidate name, filename, or type (Resume / Filled Form)..." class="flex-1 px-4 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-indigo-500">
             </div>
-            <div class="mt-5 pt-4 border-t border-slate-100 flex justify-end">
+
+            <!-- Document List -->
+            <div id="uploaded-docs-list" class="mt-3 space-y-2.5 overflow-y-auto pr-1 flex-1"></div>
+
+            <!-- Clean Formatted Document Reader (Replaces "Inspect Text") -->
+            <div id="doc-reader-panel" class="hidden mt-4 rounded-2xl border-2 border-indigo-200 bg-slate-50 p-5 shadow-inner max-h-[46vh] overflow-y-auto">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-200">
+                    <div class="flex items-center gap-2.5">
+                        <span id="reader-doc-icon" class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-sm font-bold">📄</span>
+                        <div>
+                            <h4 id="reader-doc-title" class="font-display font-bold text-sm text-slate-900">Document Title</h4>
+                            <p id="reader-doc-meta" class="text-[11px] text-slate-500">Candidate Info</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button id="reader-open-file-btn" onclick="openOriginalFileBlob()" class="hidden px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">
+                            Open Original File ↗
+                        </button>
+                        <button onclick="document.getElementById('doc-reader-panel').classList.add('hidden')" class="px-3 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold cursor-pointer">
+                            Close Viewer
+                        </button>
+                    </div>
+                </div>
+                <div id="reader-doc-body" class="space-y-3 text-xs text-slate-800 leading-relaxed"></div>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-slate-100 flex justify-end">
                 <button onclick="toggleDocsModal()" class="px-5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer">Close</button>
             </div>
         </div>
     </div>
 
+    <!-- MODAL 3: UPLOAD CANDIDATE DOCUMENTS -->
     <div id="upload-modal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-slate-100">
             <div class="flex items-center justify-between pb-4 border-b border-slate-100">
                 <div>
                     <h3 class="font-display text-xl font-extrabold text-slate-900">Upload Candidate Documents</h3>
-                    <p class="text-xs text-slate-500 mt-0.5">Upload Resume (.PDF) + Filled Application Form (.DOCX / .PDF with OCR) to add a candidate.</p>
+                    <p class="text-xs text-slate-500 mt-0.5">Upload Resume (.PDF / .DOCX) + Filled Application Form (.DOCX / .PDF) to add a candidate.</p>
                 </div>
                 <button onclick="toggleUploadModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold cursor-pointer">&times;</button>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6">
                 <label class="border-2 border-dashed border-indigo-300 hover:border-indigo-500 bg-indigo-50/50 rounded-2xl p-5 text-center cursor-pointer transition flex flex-col items-center justify-center">
                     <span class="text-3xl mb-2">📄</span>
-                    <span class="font-display font-bold text-sm text-indigo-900">1. Upload Resume (.PDF)</span>
-                    <span id="resume-file-label" class="text-xs text-indigo-600 mt-1">Click to select Resume PDF</span>
-                    <input type="file" id="file-resume" accept=".pdf" class="hidden" onchange="handleFileLabel(this, 'resume-file-label')">
+                    <span class="font-display font-bold text-sm text-indigo-900">1. Upload Resume (.PDF / .DOCX)</span>
+                    <span id="resume-file-label" class="text-xs text-indigo-600 mt-1">Click to select Resume file</span>
+                    <input type="file" id="file-resume" accept=".pdf,.docx" class="hidden" onchange="handleFileLabel(this, 'resume-file-label')">
                 </label>
                 <label class="border-2 border-dashed border-emerald-300 hover:border-emerald-500 bg-emerald-50/50 rounded-2xl p-5 text-center cursor-pointer transition flex flex-col items-center justify-center">
                     <span class="text-3xl mb-2">📋</span>
@@ -448,6 +473,10 @@
     <script>
         pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
+        // In-memory store for uploaded file blobs so newly uploaded PDFs/DOCXs can also be opened directly
+        const sessionFileBlobs = {};
+        let activeViewerBlobUrl = null;
+
         function createBlankEvaluation() {
             return {
                 formTitle: "Interviewer Evaluation Sheet",
@@ -461,7 +490,7 @@
             };
         }
 
-        // All 4 Pre-Loaded Candidate Resumes
+        // All 4 Pre-Loaded Candidate Profiles + All 8 Documents (4 Resumes + 4 Filled Forms in Documents Repository)
         const preloadedCandidates = [
             {
                 id: "cand-yogarajan-01",
@@ -483,14 +512,28 @@
                     {
                         fileName: "1_YOGARAJAN_Resume_2.pdf",
                         docType: "Resume (PDF)",
+                        showOnMainCard: true,
                         uploadedAt: "16-12-2026 03:30 PM",
-                        rawText: "YOGARAJAN B | Technical Trainer & Senior Sales Engineer / Design Engineer | Phone: 8946017084 | Email: yogarajanbaskar@gmail.com | Tool & Die Maker, Technical Sales Engineer, and Technical Trainer with 6+ years of experience."
+                        sections: [
+                            { heading: "Candidate Header", content: "YOGARAJAN B — Technical Trainer & Senior Sales Engineer / Design Engineer\nMobile: 8946017084 | Email: yogarajanbaskar@gmail.com\nAddress: 382, Thattanguttai Village, Melmuttukur Post-635806, Gudiyatham Tk, Vellore" },
+                            { heading: "Professional Summary", content: "Tool & Die Maker, Technical Sales Engineer, and Technical Trainer with 6+ years of experience in tooling, plastic moulding, manufacturing, and skill development. Skilled in CAD (2D/3D), precision machining, process optimization, and quality assurance. Experienced in mentoring technical trainees, conducting classroom and practical workshop training, and managing section operations at NTTF." },
+                            { heading: "Experience", content: "• Technical Trainer Officer — Nettur Technical Training Foundation (2025–2026 Present): Delivered technical training in theory, practicals & workshop activities; mentored diploma trainees, TN-TWD trainees & industrial interns; conducted CUMI & DOTE projects; specialized in 3D printing, additive manufacturing & CAD design.\n• Design Engineer & Sales Executive — Extreme Feed Screw Coating Pvt Ltd, Chennai (2023–2025): Developed precision components, Screws & Coatings solutions; site drafting, costing, customer handling, and international exhibition stall design.\n• Technical Sales Engineer & Designer — NRH Industrial & Auto Machineries, Chennai (2022–2023): Technical drafts for tooling, auxiliary machine installation & service support.\n• Junior Tool Maker (J.E) — Sun Moulds & Dies, K.J.K International Pvt Ltd (2021–2022).\n• Tool Maker — Motherson Automotive Technologies & Engineering Pvt Ltd (2020–2021)." },
+                            { heading: "Education & Design Tools", content: "• Diploma in Tool & Die Making — Nettur Technical Training Foundation, Vellore (2020, CGPA: 7.23)\n• Diploma in Product Design — CADD Centre, Gudiyatham\n• Design Tools: AutoCAD, NX CAD, SolidWorks, Fusion 360, Creo, Canva, MS Office, Excel, PPT\n• Languages: Tamil, English, Hindi" }
+                        ]
                     },
                     {
-                        fileName: "1_YOGARAJAN B _filled form.docx",
-                        docType: "Application Form (DOCX)",
-                        uploadedAt: "16-12-2026 03:30 PM",
-                        rawText: "APPLICATION FORM | Position: Training Officer | Name: Yogarajan B | DOB: 05-01-2000 | Age: 26 | Blood Group: B+Ve | Present Salary: 29,054/mo | Expected Salary: 42,000/mo."
+                        fileName: "1_YOGARAJAN B _filled form_2.docx",
+                        docType: "Filled Application Form (DOCX)",
+                        showOnMainCard: false,
+                        uploadedAt: "16-12-2026 03:49 PM",
+                        sections: [
+                            { heading: "Application & Personal Data", content: "Position Applied For: Training Officer | Form Date: 10-12-2026 (Signed: 12-01-2026)\nName: Mr. Yogarajan B | Date of Birth: 05-01-2000 | Age: 26\nPlace of Birth: Gudiyatham (GH) | State: Tamil Nadu | Religion: Hindu | Caste: Vanniyar | Category: MBC(V) | Marital Status: Single\nPresent & Permanent Address: 382, Thattanguttai Village, Melmuttukur Post, Gudiyatham Tk, Vellore – 635806\nMobile: 8946017084 | Email: yogarajanbaskar@gmail.com" },
+                            { heading: "Statutory & Medical Vitals", content: "UAN No.: 101597955382 | PAN No.: AZWPY1490P\nHeight: 173 cm | Weight: 76 kg | Blood Group: B+Ve | Smoker: No\nIdentification Marks: 1. Birthmark (Mole) on Right Shoulder; 2. Scar Mark on Left Middle Finger\nMedical History: No major surgery, recent illness or chronic disease.\nLanguages Known: Tamil (Mother Tongue - Speak/Read/Write), English (Speak/Read/Write), Hindi (Speak)" },
+                            { heading: "Family Particulars", content: "• Father: Baskar M (Age 63) — 5th Std, Mason, Income: ₹1L\n• Mother: Geetha B (Age 51) — 10th Std, Housewife\n• Sister: Yamuna B (Age 31) — B.E (ECE), Married\n• Sister: Kaviya B (Age 16) — B.Sc (CS), Studying" },
+                            { heading: "Educational Qualifications", content: "• SSLC — National Higher Sec School (State Board, 03-2015) — 70%\n• Diploma in Tool & Die Making — NTTF Vellore (06-2017 to 06-2020) — CGPA: 7.23\n• Diploma in Product Design — CADD Centre, Gudiyatham (11-2021 to 02-2022)" },
+                            { heading: "Compensation & Joining Details", content: "Present Package: Basic ₹15,000 + HRA ₹6,500 + Conveyance ₹6,000 + Others ₹2,414 = ₹29,054/month (Total Annual A+B: ₹3,78,784/annum)\nExpected Salary: ₹42,000 p.m. (Present) | ₹63,000 p.m. (After 1 Year) | ₹1,00,000 p.m. (After 5 Years)\nTime Required to Join: Ready to Join | Travel Across India: No difficulty" },
+                            { heading: "References & Career Goals", content: "• Mr. Gopalakrishnan S — Manager, NTTF Vellore (9940303612)\n• Mr. Chezian — Manager, Extreme Coatings Chennai (9843796118)\n• Ms. Pavithra — Training Officer, NTTF Vellore (9384389056)\nGoals: 1 Yr: Strengthen engineering design & technical training expertise | 5 Yrs: Progress into senior/technical role | 10 Yrs: Leadership role in engineering, design, manufacturing & training operations." }
+                        ]
                     }
                 ],
                 summary: "Tool & Die Maker, Technical Sales Engineer, and Technical Trainer with 6+ years of experience in tooling, plastic moulding, manufacturing, and skill development. Skilled in CAD (2D/3D), precision machining, process optimization, and quality assurance. Experienced in mentoring technical trainees, conducting classroom and practical workshop training, guiding career development, and managing section operations at NTTF.",
@@ -567,19 +610,38 @@
                 phone: "9940303612",
                 email: "rathnagopala@gmail.com",
                 location: "No. 4 Uthiran Street, Kambarajapuram, Thiruvalam Post - 632515, Vellore Dt",
-                formDate: "16-12-2026",
-                currentSalary: "N/A",
-                annualSalary: "Not Listed in Resume",
-                expectedSalary: "Negotiable",
-                salaryGrowth: "As per role & discussion",
+                formDate: "10-12-2026",
+                currentSalary: "₹49,280",
+                annualSalary: "₹6,42,816 / annum",
+                expectedSalary: "₹60,000",
+                salaryGrowth: "1 Yr: ₹64,000 | 5 Yr: ₹80,000 /mo",
                 expTotal: "5 Roles Listed (20+ Yrs)",
                 evaluation: createBlankEvaluation(),
                 documents: [
                     {
                         fileName: "2_Gopala Krishnan Resume.pdf",
                         docType: "Resume (PDF)",
+                        showOnMainCard: true,
                         uploadedAt: "16-12-2026 03:30 PM",
-                        rawText: "GOPALA KRISHNAN S | ASSISTANT MANAGER | Phone: 9940303612 | Email: rathnagopala@gmail.com | Experienced Trainer (CNC, CAM, Tooling) with 20+ years in Manufacturing & Training."
+                        sections: [
+                            { heading: "Candidate Header", content: "GOPALA KRISHNAN S — Assistant Manager\nMobile: 9940303612 | Email: rathnagopala@gmail.com\nAddress: No. 4 Uthiran Street, Kambarajapuram, Thiruvalam Post - 632515, Vellore Dt" },
+                            { heading: "Professional Summary", content: "Experienced Trainer (CNC, CAM, Tooling) with 20+ years in Manufacturing & Training. Specialized in CNC Turning, CNC Milling, Press Tool Maintenance, and Tool Design with a strong background in Training & Skill Development for industrial and academic trainees." },
+                            { heading: "Certifications & Achievements", content: "• Certified Assessor – CGSSC (NSDC), New Delhi (2016–2025)\n• Certified Assessor – TNSDC (2024–2025) & Indian Institute of Welding (IIW), Kolkata (Since 2024)\n• Conducted Skill Assessments at Caterpillar, Nippon Paint, Schwing Stetter, and LRT\n• Performed Process Study & Layout Optimization at Avon Hydraulics, improving productivity" },
+                            { heading: "Experience & Education", content: "• Assistant Manager – NTTF, Vellore (2025 Present)\n• Trainer – Training & Development, Tecnisia CNC Solutions (2015–2025)\n• Assistant Engineer – Tool Room / CNC, Wheels India Ltd (TVS) (2005–2015)\n• Tool Maker – Texmo Industries (2003–2004) | Trainee – Sundaram Clayton (TVS) (2003)\n• Education: Diploma in Mechanical Eng. (DME) – IME Mumbai (2015); Certificate in Tool & Die Making (CTDM) – NTTF Vellore (2003)" }
+                        ]
+                    },
+                    {
+                        fileName: "2_Gopala krishnan -filled Form.pdf",
+                        docType: "Filled Application Form (PDF)",
+                        showOnMainCard: false,
+                        uploadedAt: "16-12-2026 03:49 PM",
+                        sections: [
+                            { heading: "Application & Personal Data", content: "Position Applied For: STO | Date: 10/12/2026\nName: Mr. Gopala Krishnan S | Date of Birth: 22/03/1983 | Age: 43\nPlace of Birth: Thiruvalam | State: Tamil Nadu | Religion: Hindu | Caste: Vanniyar | Category: MBC | Marital Status: Married\nAddress: 4, Uthiran Street, Kambarajapuram, Thiruvalam Post - 632515, Vellore District\nMobile: 9940303612 | Email: rathnagopala@gmail.com" },
+                            { heading: "Statutory & Medical Vitals", content: "UAN No.: 102162643638 | PAN No.: AQVP71512\nHeight: 175 cm | Weight: 76 kg | Blood Group: A+ve | Smoker: No\nIdentification Marks: 1. Mole on upper lip; 2. Scar on right elbow\nLanguages Known: Tamil (Mother Tongue - Speak/Read/Write), English (Speak/Read/Write)" },
+                            { heading: "Family Particulars", content: "• Father: M. Sekar (Late) | Mother: S. Neelavathi (63)\n• Spouse: R. Rathnamala (39) — B.Ed\n• Siblings: Ammu (41, D.Ted, Housewife), M.S. Jaikumar (39, DECE), M.S. Perumal (36, DME, Own Business)\n• Children: G.K. Phanshika (8), G.K. Guru Sabari (6)" },
+                            { heading: "Educational Qualifications", content: "• 10th — Govt HSS Thiruvalam (State Board, Mar 1999) — 86%\n• 12th — SRK BHEL HSS Ranipet (State Board, Mar 2001) — 65.4%\n• CTPM (Press Tool) — NTTF (July 2003) — 63%\n• DME (Mechanical) — IME (Dec 2015) — 51%" },
+                            { heading: "Compensation, References & Goals", content: "Present Package: Basic ₹26,784 + HRA ₹13,392 + Others ₹9,104.80 = ₹49,280/month (Total Annual A+B: ₹6,42,816/annum)\nExpected Salary: ₹60,000 p.m. (Present) | ₹64,000 p.m. (After 1 Year) | ₹80,000 p.m. (After 5 Years) | Joining Time: 2 Months\nReferences: 1. Mr. Vyshnav (GTTI Coimbatore - 9495555977); 2. Mr. Anand (Trichy - 97512622); 3. Mr. Manikandan (Tata Technologies Pune - 9043672733)" }
+                        ]
                     }
                 ],
                 summary: "Experienced Trainer (CNC, CAM, Tooling) with 20+ years in Manufacturing & Training. Specialized in CNC Turning, CNC Milling, Press Tool Maintenance, and Tool Design with a strong background in Training & Skill Development for industrial and academic trainees.",
@@ -644,31 +706,50 @@
                     { label: "Certifications", val: "NSDC, TNSDC, IIW" },
                     { label: "Strengths", val: "Communication, Leadership" }
                 ],
-                family: [{ rel: "Details", name: "Not Listed in Resume PDF", detail: "Inspect Document" }],
-                references: [{ name: "Available on Request", pos: "NTTF / Industrial References", phone: "9940303612" }]
+                family: [{ rel: "Details", name: "Available in Filled Form", detail: "View in Documents" }],
+                references: [{ name: "Mr. Vyshnav / Mr. Anand", pos: "GTTI Coimbatore / Trichy", phone: "9495555977" }]
             },
             {
                 id: "cand-manikandan-03",
                 name: "P. MANIKANDAN",
                 position: "Senior Lecturer – Mechanical Engineering",
-                joining: "Immediate / As Discussed",
+                joining: "30 Days Notice",
                 tagline: "Mechanical Engineering Lecturer & CAD/CAM Specialist • 10 Years Teaching Experience",
                 phone: "+91 9962647647",
                 email: "mani87cpt@gmail.com",
                 location: "7/239, Nagathammankovil Street, Bharathiyaar Nagar, Kundrathur, Chennai - 600069",
-                formDate: "16-12-2026",
-                currentSalary: "N/A",
-                annualSalary: "Not Listed in Resume",
-                expectedSalary: "Negotiable",
-                salaryGrowth: "As per role & discussion",
+                formDate: "10-12-2026",
+                currentSalary: "₹30,000",
+                annualSalary: "₹3,60,000 / annum",
+                expectedSalary: "₹35,000",
+                salaryGrowth: "1 Yr: ₹50,000 | 5 Yr: ₹1.5L /mo",
                 expTotal: "3 Roles Listed (10 Yrs)",
                 evaluation: createBlankEvaluation(),
                 documents: [
                     {
                         fileName: "3_MANIKANDAN.P_Resume.docx",
                         docType: "Resume (DOCX)",
+                        showOnMainCard: true,
                         uploadedAt: "16-12-2026 03:30 PM",
-                        rawText: "P.MANIKANDAN | +91 9962647647 | mani87cpt@gmail.com | Senior Lecturer – Mechanical Engineering Department | 10 years of dedicated teaching experience within leading polytechnic institutions."
+                        sections: [
+                            { heading: "Candidate Header", content: "P. MANIKANDAN — Senior Lecturer – Mechanical Engineering Department\nMobile: +91 9962647647 | Email: mani87cpt@gmail.com\nPermanent Address: 7/239, Nagathammankovil Street, Bharathiyaar Nagar, Kundrathur, Chennai - 600069" },
+                            { heading: "Professional Summary", content: "Accomplished and industry-grounded Mechanical Engineering Lecturer with 10 years of dedicated teaching experience within leading polytechnic institutions. Recognized for Outcome-Based Education (OBE) frameworks, CNC & Lathe lab management, and mentoring diploma capstone fabrication projects." },
+                            { heading: "Professional Experience", content: "• Senior Lecturer – AMK Technological Polytechnic College, Chennai (June 2019 – Present)\n• Lecturer – T.S. Srinivasan Centre for Polytechnic College, Chennai (June 2015 – April 2018)\n• Assistant Lecturer (Part Time) – Govt Polytechnic College, Chennai (June 2014 – March 2015)" },
+                            { heading: "Qualifications & FDP Training", content: "• M.E CAD/CAM (Pursuing) – Arignar Anna Institute of Science & Technology (Anna University)\n• B.E Mechanical – Loyola Institute of Technology (Anna University, 68%) | DME – Central Polytechnic College (71%)\n• FDPs Completed: Industry 4.0, Electric Vehicle Technology, Additive Manufacturing, CNC Turning (Naan Mudhalvan 2024–2025)" }
+                        ]
+                    },
+                    {
+                        fileName: "3_MANIKANDAN P _filled Form.pdf",
+                        docType: "Filled Application Form (PDF)",
+                        showOnMainCard: false,
+                        uploadedAt: "16-12-2026 03:49 PM",
+                        sections: [
+                            { heading: "Application & Personal Data", content: "Position Applied For: Training Officer | Date: 10.12.2026\nName: P. Manikandan | Date of Birth: 07-05-1987 | Age: 39 yrs 7 mos\nPlace of Birth: Chennai | State: Tamil Nadu | Religion: Hindu | Caste: SC | Category: Adi-Dravidar | Marital Status: Married\nAddress: No 7/239 Nagathamman Koil Street, Bharathiyar Nagar, 61 Nandhampakkam Post, Kundrathur, Chennai - 600069\nMobile: 9962647647 | Email: mani87cpt@gmail.com" },
+                            { heading: "Statutory & Medical Vitals", content: "ESI Location: Chennai | PAN No.: AYPPM2475C\nHeight: 170 cm | Weight: 98 kg | Blood Group: B +ve | Smoker: No\nIdentification Marks: 1. Mole on right side of stomach; 2. Mole on left leg\nLanguages Known: Tamil (Mother Tongue - Speak/Read/Write), English (Speak/Read/Write)" },
+                            { heading: "Family Particulars", content: "• Father: G. Palani (Late) | Mother: P. Chitra (62)\n• Spouse: I. Brindha (30) — Diploma, Private Employment\n• Siblings: P. Srinivasan (42, B.Com, Private), P. Leenavathy (45, M.A, Private)\n• Children: M.B. Yoshnitha (9, 4th Std), M.B. Hasvhvitha (6, 1st Std)" },
+                            { heading: "Educational Qualifications", content: "• M.E (CAD/CAM) — Arignar Anna Institute of Science & Technology (Anna University) — Pursuing\n• B.E (Mechanical) — Loyola Institute of Technology (Anna University, 2010–2013) — 68%\n• DME (Mechanical) — Central Polytechnic College, Tharamani (DOTE, 2005–2008) — 71%\n• H.Sc — St. Thomas HSS (72%) | SSLC — R.C.M. High School (88.4%)" },
+                            { heading: "Compensation & Joining Details", content: "Last Salary Drawn: ₹30,000/month\nExpected Salary: ₹35,000 p.m. (Present) | ₹50,000 p.m. (After 1 Year) | ₹1.5 Lakhs p.m. (After 5 Years)\nNotice Period: 30 days' notice period after selection | Own Accommodation: Yes (Chennai)" }
+                        ]
                     }
                 ],
                 summary: "Accomplished and industry-grounded Mechanical Engineering Lecturer with 10 years of dedicated teaching experience within leading polytechnic institutions. Recognized for a practical approach to engineering pedagogy, bridging thermodynamics, fluid mechanics, and manufacturing theories with hands-on workshop realities, Outcome-Based Education (OBE), and CNC/Lathe laboratory management.",
@@ -730,24 +811,43 @@
                 id: "cand-rajeshkumar-04",
                 name: "RAJESH .K",
                 position: "Tool & Die Engineer / Technician",
-                joining: "Immediate / As Discussed",
+                joining: "30 Days Notice",
                 tagline: "Tool & Die Maker, Mould Maintenance & Tool Room Engineer • 5+ Years Experience",
                 phone: "+91 8056649810",
                 email: "rajeshkumar.rajesh1517@mail.com",
-                location: "Sri City, Andhra Pradesh / Chennai, Tamil Nadu",
-                formDate: "16-12-2026",
-                currentSalary: "N/A",
-                annualSalary: "Not Listed in Resume",
-                expectedSalary: "Negotiable",
-                salaryGrowth: "As per role & discussion",
+                location: "No. 57 Main Road, Thookanampakkam, Cuddalore, Tamil Nadu - 607402",
+                formDate: "15-12-2026",
+                currentSalary: "₹28,674",
+                annualSalary: "₹4,04,718 / annum",
+                expectedSalary: "₹35,000",
+                salaryGrowth: "1 Yr: ₹45,000 /mo",
                 expTotal: "3 Roles Listed",
                 evaluation: createBlankEvaluation(),
                 documents: [
                     {
                         fileName: "4_Rajeshkumar Resume_3.PDF",
                         docType: "Resume (PDF)",
+                        showOnMainCard: true,
                         uploadedAt: "16-12-2026 03:30 PM",
-                        rawText: "Rajesh .K | +918056649810 | rajeshkumar.rajesh1517@mail.com | linkedin.com/in/rajesh-kumar-192874198 | TOOL AND DIE MAKING | Motherson Automotive, PWDS Extrusion, Aisan Auto Parts."
+                        sections: [
+                            { heading: "Candidate Header", content: "Rajesh .K — Tool & Die Engineer / Technician\nMobile: +91 8056649810 | Email: rajeshkumar.rajesh1517@mail.com\nLinkedIn: linkedin.com/in/rajesh-kumar-192874198" },
+                            { heading: "Career Objective", content: "Looking for an opportunity in a reputed organization which will help deliver my best and upgrade my skills in Tool and Die Making and meet the demands of the organization." },
+                            { heading: "Work Experience", content: "• Engineer — Aisan Auto Parts India Pvt Ltd, Sri City, AP (2023 – Till Date): Monitoring tool life activities, tool history cards, reconditioning & repairing tools, plan vs actual preventive maintenance, maintaining MTBR and MTBF.\n• Junior Engineer — PWDS Extrusion Pvt Ltd, Sulur, Coimbatore (2022 – 2023): Extrusion dies preventive maintenance, laser welding technologies in dies, die polishing, SolidWorks & AutoCAD prototype tooling.\n• Technician — Motherson Automotive Tech and Engineering, Sriperumbudur, Chennai (2018 – 2020): High and low tonnage injection molds, conventional tool room machines, flash reducing techniques." },
+                            { heading: "Education & Skills", content: "• B.E Mechanical Engineering — Vels University (2022–2026, 76%)\n• High School Diploma in Tool and Die Engineering — Gedee Technical Training Institute, Coimbatore (2015–2018, 70%)\n• SSLC — Balaji Higher Sec School, Pondicherry (2015, 89%)" }
+                        ]
+                    },
+                    {
+                        fileName: "4_RajeshKumar_FilledForm.pdf",
+                        docType: "Filled Application Form (PDF)",
+                        showOnMainCard: false,
+                        uploadedAt: "16-12-2026 03:49 PM",
+                        sections: [
+                            { heading: "Application & Personal Data", content: "Position Applied For: Engineer | Date: 15/12/2026\nName: Rajesh K | Date of Birth: 05/10/1999 | Age: 27\nPlace of Birth: Pondicherry | State: Pondicherry | Religion: Hindu | Caste: Vanniyar | Category: MBC | Marital Status: Married\nPresent & Permanent Address: No 57 Main Road, Thookanampakkam, Cuddalore, Tamil Nadu - 607402\nMobile: 8056649810 | Email: rajeshkumar.rajesh1517@gmail.com" },
+                            { heading: "Statutory & Medical Vitals", content: "UAN No.: 101331046457 | PAN No.: EC2P78160\nHeight: 165 cm | Weight: 55 kg | Blood Group: A+ve | Smoker: No\nIdentification Marks: 1. Patch mark on left jaw; 2. Patch mark on left eye\nLanguages Known: Tamil (Mother Tongue - Speak/Read/Write), English (Speak/Read/Write)" },
+                            { heading: "Family Particulars", content: "• Father: Kumar S (58) — B.Sc Maths, Farmer\n• Mother: Radha K (52) — Housewife\n• Spouse: Nivetha (27) — B.E ECE\n• Brother: M. Narendiran (32) — B.E Mech, TCS Employee" },
+                            { heading: "Educational Qualifications", content: "• SSLC — Balaji Hr Sec School, Pondicherry (2015) — 86%\n• Diploma in Tool & Die Engineering — Gedee Tech Training Institute (GTTI), Coimbatore (2015–2018) — 70%\n• B.E Mechanical Engineering — Vels University, Chennai (2022–2026) — 72%" },
+                            { heading: "Compensation & Joining Details", content: "Present Package: Basic ₹17,388 + DA ₹1,056 + HRA ₹8,694 + Conveyance ₹586.15 + Others ₹950 = ₹28,674/month (Total Annual A+B: ₹4,04,718/annum)\nExpected Salary: ₹35,000 p.m. (Present) | ₹45,000 p.m. (After 1 Year) | Joining Time: 30 Days" }
+                        ]
                     }
                 ],
                 summary: "Tool and Die Making Engineer & Technician experienced in injection molding dies, extrusion dies, tool life monitoring, preventive and breakdown maintenance, laser welding, and conventional tool room machining. Focused on eliminating frequent breakdowns, maintaining MTBR/MTBF within allowed ranges, and designing prototype tooling in SolidWorks and AutoCAD.",
@@ -801,17 +901,17 @@
                     { label: "Core Trade", val: "Tool & Die Making" },
                     { label: "Qualification", val: "B.E Mech + Tool & Die Diploma" }
                 ],
-                family: [{ rel: "Details", name: "Not Listed in Resume PDF", detail: "Inspect Document" }],
+                family: [{ rel: "Details", name: "Available in Filled Form", detail: "View in Documents" }],
                 references: [{ name: "Available on Request", pos: "Aisan Auto Parts / PWDS / Motherson", phone: "+91 8056649810" }]
             }
         ];
 
-        let candidatesList = JSON.parse(localStorage.getItem('ettf_candidates_all4_v1')) || preloadedCandidates;
-        let activeCandidateId = localStorage.getItem('ettf_active_all4_v1') || candidatesList[0].id;
+        let candidatesList = JSON.parse(localStorage.getItem('ettf_candidates_docs_v2')) || preloadedCandidates;
+        let activeCandidateId = localStorage.getItem('ettf_active_docs_v2') || candidatesList[0].id;
 
         function saveState() {
-            localStorage.setItem('ettf_candidates_all4_v1', JSON.stringify(candidatesList));
-            localStorage.setItem('ettf_active_all4_v1', activeCandidateId);
+            localStorage.setItem('ettf_candidates_docs_v2', JSON.stringify(candidatesList));
+            localStorage.setItem('ettf_active_docs_v2', activeCandidateId);
         }
 
         function getActiveCandidate() {
@@ -1134,19 +1234,34 @@
             const nowStr = new Date().toLocaleString();
             const docs = [];
             if (resumeFile) {
+                const blobKey = "blob-" + Date.now() + "-res";
+                sessionFileBlobs[blobKey] = URL.createObjectURL(resumeFile);
                 docs.push({
                     fileName: resumeFile.name,
                     docType: resumeFile.name.toLowerCase().endsWith('.docx') ? "Resume (DOCX)" : "Resume (PDF)",
+                    showOnMainCard: true,
                     uploadedAt: nowStr,
-                    rawText: resumeText
+                    blobKey: blobKey,
+                    sections: [
+                        { heading: "Summary & Contact", content: `${name} | ${position}\nMobile: ${phone} | Email: ${email} | Location: ${location}\n\n${summary}` },
+                        { heading: "Experience", content: formattedExperience.map(e => `• ${e.role} — ${e.org} (${e.period}): ${e.highlights}`).join("\n") },
+                        { heading: "Skills & Education", content: `Skills: ${skills.join(", ")}\nTools: ${tools.join(", ")}\nEducation: ${education.map(ed => ed.degree).join("; ")}` }
+                    ]
                 });
             }
             if (formFile) {
+                const blobKey = "blob-" + Date.now() + "-frm";
+                sessionFileBlobs[blobKey] = URL.createObjectURL(formFile);
                 docs.push({
                     fileName: formFile.name,
-                    docType: formFile.name.toLowerCase().endsWith('.pdf') ? "Application Form (PDF / OCR)" : "Application Form (DOCX)",
+                    docType: formFile.name.toLowerCase().endsWith('.pdf') ? "Filled Application Form (PDF)" : "Filled Application Form (DOCX)",
+                    showOnMainCard: false,
                     uploadedAt: nowStr,
-                    rawText: formText
+                    blobKey: blobKey,
+                    sections: [
+                        { heading: "Application Form Details", content: `Candidate: ${name} | Position Applied: ${position}\nDOB / Age: ${dob} ${age ? '(' + age + ' Yrs)' : ''} | Blood Group: ${blood}\nPresent Salary: ${curSal} | Expected Salary: ${expSal}` },
+                        { heading: "Extracted Form Content", content: formText }
+                    ]
                 });
             }
 
@@ -1155,7 +1270,7 @@
                 name: name,
                 position: position,
                 joining: "Immediate / As Discussed",
-                tagline: `${position} • ${formattedExperience.length} Role(s) Extracted from ${docs.map(d => d.docType).join(' & ')}`,
+                tagline: `${position} • ${formattedExperience.length} Role(s) Extracted`,
                 phone: phone,
                 email: email,
                 location: location,
@@ -1180,8 +1295,8 @@
                     { label: "UAN No.", val: uan },
                     { label: "PAN No.", val: pan }
                 ],
-                family: [{ rel: "Details", name: formFile ? "Check Uploaded Form" : "Not in Resume", detail: "Inspect Document" }],
-                references: [{ name: "Reference Contacts", pos: formFile ? "Check Uploaded Form" : "Not in Resume", phone: "Inspect Document" }]
+                family: [{ rel: "Details", name: formFile ? "Available in Filled Form" : "Not in Resume", detail: "View in Documents" }],
+                references: [{ name: "Reference Contacts", pos: formFile ? "Available in Filled Form" : "Not in Resume", phone: "View in Documents" }]
             };
         }
 
@@ -1222,7 +1337,7 @@
 
                 document.getElementById('file-resume').value = "";
                 document.getElementById('file-form').value = "";
-                document.getElementById('resume-file-label').textContent = "Click to select Resume PDF";
+                document.getElementById('resume-file-label').textContent = "Click to select Resume file";
                 document.getElementById('form-file-label').textContent = "Click to select Filled Form DOCX or PDF";
                 statusEl.classList.add('hidden');
                 toggleUploadModal();
@@ -1311,14 +1426,17 @@
             document.getElementById('exp-badge').textContent = d.expTotal || "Experience";
             document.getElementById('cand-summary').textContent = d.summary;
 
-            document.getElementById('inline-doc-badges').innerHTML = (d.documents || []).map((doc, idx) => `
-                <button onclick="inspectDocument('${d.id}', ${idx})" class="px-2.5 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1.5 border cursor-pointer transition min-w-0 ${
+            // Main interface shows only the primary Resume button (Filled forms stay inside the Documents modal)
+            const visibleDocs = (d.documents || []).map((doc, idx) => ({ doc, idx })).filter(item => item.doc.showOnMainCard !== false);
+            document.getElementById('inline-doc-badges').innerHTML = visibleDocs.map(({ doc, idx }) => `
+                <button onclick="openDocumentViewer('${d.id}', ${idx})" class="px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 border cursor-pointer transition min-w-0 ${
                     doc.fileName.toLowerCase().endsWith('.pdf')
                     ? 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100'
                     : 'bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100'
                 }">
-                    <span>${doc.fileName.toLowerCase().endsWith('.pdf') ? '📄' : '📋'}</span>
-                    <span class="truncate max-w-[180px]">${doc.fileName}</span>
+                    <span>📄</span>
+                    <span class="truncate max-w-[200px]">${doc.fileName}</span>
+                    <span class="text-[10px] underline ml-1">View</span>
                 </button>
             `).join('');
 
@@ -1426,36 +1544,99 @@
         }
 
         function renderUploadedDocsList() {
+            const q = (document.getElementById('doc-search-input')?.value || '').toLowerCase();
             const allDocs = [];
             candidatesList.forEach(c => (c.documents || []).forEach((doc, idx) => allDocs.push({ candidateId: c.id, candidateName: c.name, position: c.position, docIndex: idx, ...doc })));
-            document.getElementById('uploaded-docs-list').innerHTML = allDocs.map(item => `
-                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
-                    <div class="flex items-center gap-3 min-w-0">
-                        <span class="w-10 h-10 rounded-xl flex items-center justify-center text-lg font-bold shrink-0 ${item.fileName.toLowerCase().endsWith('.pdf') ? 'bg-rose-100 text-rose-600' : 'bg-blue-100 text-blue-600'}">${item.fileName.toLowerCase().endsWith('.pdf') ? '📄' : '📋'}</span>
-                        <div class="min-w-0">
-                            <h4 class="font-bold text-sm text-slate-900 truncate">${item.fileName}</h4>
-                            <p class="text-xs text-slate-600 truncate">Candidate: <strong class="text-indigo-700">${item.candidateName}</strong> (${item.position})</p>
-                            <p class="text-[11px] text-slate-400">Type: ${item.docType} • Uploaded: ${item.uploadedAt}</p>
+
+            const filtered = allDocs.filter(item =>
+                item.fileName.toLowerCase().includes(q) ||
+                item.candidateName.toLowerCase().includes(q) ||
+                item.docType.toLowerCase().includes(q)
+            );
+
+            document.getElementById('uploaded-docs-list').innerHTML = filtered.map(item => {
+                const isForm = item.docType.toLowerCase().includes('form');
+                const isPdf = item.fileName.toLowerCase().endsWith('.pdf');
+                return `
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-10 h-10 rounded-xl flex items-center justify-center text-lg font-bold shrink-0 ${isForm ? 'bg-emerald-100 text-emerald-700' : (isPdf ? 'bg-rose-100 text-rose-600' : 'bg-blue-100 text-blue-600')}">
+                                ${isForm ? '📋' : '📄'}
+                            </span>
+                            <div class="min-w-0">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h4 class="font-bold text-sm text-slate-900 truncate">${item.fileName}</h4>
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${isForm ? 'bg-emerald-100 text-emerald-800' : 'bg-indigo-100 text-indigo-800'}">
+                                        ${item.docType}
+                                    </span>
+                                </div>
+                                <p class="text-xs text-slate-600 truncate mt-0.5">Candidate: <strong class="text-indigo-700">${item.candidateName}</strong> (${item.position})</p>
+                                <p class="text-[11px] text-slate-400">Added: ${item.uploadedAt}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="viewFormattedDocument('${item.candidateId}', ${item.docIndex})" class="px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold cursor-pointer shadow-2xs">
+                                ${isForm ? 'View Filled Form' : 'View Resume'}
+                            </button>
+                            <button onclick="switchCandidate('${item.candidateId}'); toggleDocsModal();" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer">
+                                Open Profile
+                            </button>
                         </div>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <button onclick="showRawText('${item.candidateId}', ${item.docIndex})" class="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold cursor-pointer">Inspect Text</button>
-                        <button onclick="switchCandidate('${item.candidateId}'); toggleDocsModal();" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer">Open Profile</button>
-                    </div>
-                </div>
-            `).join('');
+                `;
+            }).join('');
         }
 
-        function showRawText(candidateId, docIndex) {
+        function viewFormattedDocument(candidateId, docIndex) {
             const cand = candidatesList.find(c => c.id === candidateId);
             if (!cand || !cand.documents[docIndex]) return;
             const doc = cand.documents[docIndex];
-            document.getElementById('raw-doc-title').textContent = `${doc.fileName} (${cand.name})`;
-            document.getElementById('raw-doc-content').textContent = doc.rawText || "No raw text extracted.";
-            document.getElementById('raw-doc-viewer').classList.remove('hidden');
+
+            document.getElementById('reader-doc-icon').textContent = doc.docType.toLowerCase().includes('form') ? '📋' : '📄';
+            document.getElementById('reader-doc-title').textContent = doc.fileName;
+            document.getElementById('reader-doc-meta').textContent = `${cand.name} (${cand.position}) • ${doc.docType}`;
+
+            const openFileBtn = document.getElementById('reader-open-file-btn');
+            if (doc.blobKey && sessionFileBlobs[doc.blobKey]) {
+                activeViewerBlobUrl = sessionFileBlobs[doc.blobKey];
+                openFileBtn.classList.remove('hidden');
+            } else {
+                activeViewerBlobUrl = null;
+                openFileBtn.classList.add('hidden');
+            }
+
+            const bodyEl = document.getElementById('reader-doc-body');
+            if (Array.isArray(doc.sections) && doc.sections.length > 0) {
+                bodyEl.innerHTML = doc.sections.map(sec => `
+                    <div class="p-3.5 rounded-xl bg-white border border-slate-200/80 shadow-2xs">
+                        <h5 class="font-display font-bold text-xs uppercase tracking-wider text-indigo-700 mb-1.5">${sec.heading}</h5>
+                        <div class="whitespace-pre-line text-xs text-slate-700 leading-relaxed">${sec.content}</div>
+                    </div>
+                `).join('');
+            } else {
+                bodyEl.innerHTML = `
+                    <div class="p-3.5 rounded-xl bg-white border border-slate-200/80 whitespace-pre-line text-xs text-slate-700 leading-relaxed">
+                        ${doc.rawText || "Document contents loaded."}
+                    </div>
+                `;
+            }
+
+            const readerPanel = document.getElementById('doc-reader-panel');
+            readerPanel.classList.remove('hidden');
+            readerPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
 
-        function inspectDocument(candidateId, docIndex) { toggleDocsModal(); showRawText(candidateId, docIndex); }
+        function openOriginalFileBlob() {
+            if (activeViewerBlobUrl) {
+                window.open(activeViewerBlobUrl, '_blank');
+            }
+        }
+
+        function openDocumentViewer(candidateId, docIndex) {
+            toggleDocsModal();
+            viewFormattedDocument(candidateId, docIndex);
+        }
+
         function toggleDirectoryModal() { const el = document.getElementById('directory-modal'); el.classList.toggle('hidden'); if (!el.classList.contains('hidden')) renderCandidateDirectory(); }
         function toggleDocsModal() { const el = document.getElementById('docs-modal'); el.classList.toggle('hidden'); if (!el.classList.contains('hidden')) renderUploadedDocsList(); }
         function toggleUploadModal() { document.getElementById('upload-modal').classList.toggle('hidden'); }
@@ -1494,11 +1675,16 @@
                     };
                 });
 
+                const blobKey = "blob-" + Date.now() + "-eval";
+                sessionFileBlobs[blobKey] = URL.createObjectURL(file);
+
                 cand.documents.push({
                     fileName: file.name,
                     docType: isPdf ? "Assessment Form (PDF)" : "Assessment Form (DOCX)",
+                    showOnMainCard: false,
                     uploadedAt: new Date().toLocaleString(),
-                    rawText: rawText
+                    blobKey: blobKey,
+                    sections: [{ heading: "Assessment Form Content", content: rawText }]
                 });
 
                 cand.evaluation.formTitle = file.name.replace(/\.(docx|pdf)$/i, '');
