@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -64,12 +64,12 @@
 
                 <button onclick="toggleDirectoryModal()" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs sm:text-sm border border-white/30 flex items-center gap-1.5 transition cursor-pointer">
                     <span>👥 Candidates</span>
-                    <span id="candidate-count-badge" class="px-2 py-0.5 rounded-full bg-white text-indigo-800 font-extrabold text-xs">1</span>
+                    <span id="candidate-count-badge" class="px-2 py-0.5 rounded-full bg-white text-indigo-800 font-extrabold text-xs">4</span>
                 </button>
 
                 <button onclick="toggleDocsModal()" class="px-3.5 py-2 rounded-xl bg-cyan-400/25 hover:bg-cyan-400/35 text-white font-bold text-xs sm:text-sm border border-cyan-200/40 flex items-center gap-1.5 transition cursor-pointer">
                     <span>📂 Documents</span>
-                    <span id="doc-count-badge" class="px-2 py-0.5 rounded-full bg-white text-indigo-800 font-extrabold text-xs">2</span>
+                    <span id="doc-count-badge" class="px-2 py-0.5 rounded-full bg-white text-indigo-800 font-extrabold text-xs">5</span>
                 </button>
 
                 <button onclick="toggleUploadModal()" class="px-3.5 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-xs sm:text-sm shadow-sm flex items-center gap-1 transition cursor-pointer">
@@ -379,7 +379,7 @@
             </div>
             <div id="candidate-directory-list" class="mt-4 space-y-3 overflow-y-auto pr-1 flex-1"></div>
             <div class="mt-5 pt-4 border-t border-slate-100 flex justify-between items-center">
-                <button onclick="resetAllCandidates()" class="text-xs font-semibold text-rose-600 hover:underline cursor-pointer">Reset Default Sample</button>
+                <button onclick="resetAllCandidates()" class="text-xs font-semibold text-rose-600 hover:underline cursor-pointer">Reset All 4 Preloaded Candidates</button>
                 <button onclick="toggleDirectoryModal(); toggleUploadModal();" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-sm cursor-pointer">
                     + Add New Candidate
                 </button>
@@ -461,81 +461,357 @@
             };
         }
 
-        const defaultYogarajan = {
-            id: "cand-yogarajan-01",
-            name: "YOGARAJAN B",
-            position: "Training Officer",
-            joining: "Ready to Join",
-            tagline: "Technical Trainer & Senior Sales / Design Engineer • 6+ Years Experience",
-            phone: "8946017084",
-            email: "yogarajanbaskar@gmail.com",
-            location: "382, Thattanguttai Village, Gudiyatham Tk, Vellore - 635806",
-            formDate: "10-12-2026",
-            currentSalary: "₹29,054",
-            annualSalary: "₹3,78,784 / annum",
-            expectedSalary: "₹42,000",
-            salaryGrowth: "1 Yr: ₹63,000 | 5 Yr: ₹1,00,000 /mo",
-            expTotal: "5 Roles Listed",
-            evaluation: createBlankEvaluation(),
-            documents: [
-                {
-                    fileName: "1_YOGARAJAN_Resume.pdf",
-                    docType: "Resume (PDF)",
-                    uploadedAt: "15-12-2026 12:00 PM",
-                    rawText: "YOGARAJAN B | Technical Trainer & Senior Sales Engineer / Design Engineer | Phone: 8946017084 | Email: yogarajanbaskar@gmail.com"
-                },
-                {
-                    fileName: "1_YOGARAJAN B _filled form.docx",
-                    docType: "Application Form (DOCX)",
-                    uploadedAt: "15-12-2026 12:00 PM",
-                    rawText: "APPLICATION FORM | Position: Training Officer | Name: Yogarajan B"
-                }
-            ],
-            summary: "Tool & Die Maker, Technical Sales Engineer, and Technical Trainer with 6+ years of experience in tooling, plastic moulding, manufacturing, and skill development.",
-            achievements: [
-                "Best Stall Design & Sales Activity – ComPlast Expo 2024, Sri Lanka",
-                "Best Stall Design & Sales Support – Arabplast Expo 2025, Dubai, UAE",
-                "Mentored Gold Award-winning student teams at CCQCC 2026, QCFI Chennai Chapter"
-            ],
-            goals: [
-                { term: "Target Role", text: "Training Officer — mentoring technical trainees and guiding practical engineering projects." }
-            ],
-            experience: [
-                {
-                    role: "Training Officer (Technical Trainer)",
-                    org: "Nettur Technical Training Foundation (NTTF), Vellore",
-                    period: "05-2025 – 12-2026",
-                    highlights: "Delivered theory, practical & workshop training; mentored diploma & TN-TWD trainees; conducted CUMI & DOTE projects."
-                },
-                {
-                    role: "Design Engineer & Sales Executive",
-                    org: "Extreme Feed Screw Coating Pvt Ltd, Chennai",
-                    period: "2023 – 2025",
-                    highlights: "Developed precision screws & coating solutions; site drafting, costing, technical sales, and exhibition stall design."
-                }
-            ],
-            skills: ["Technical Training", "Tool & Die Making", "Mould Design", "3D Printing", "Precision Machining", "Team Leadership"],
-            tools: ["AutoCAD", "NX CAD", "SolidWorks", "Fusion 360", "Creo", "MS Excel & PPT"],
-            education: [
-                { degree: "Diploma in Tool & Die Making", inst: "NTTF, Vellore", year: "2017–2020 • CGPA: 7.23" },
-                { degree: "Diploma in Product Design", inst: "CADD Centre, Gudiyatham", year: "2021–2022" }
-            ],
-            personal: [
-                { label: "DOB / Age", val: "05-01-2000 (26 Yrs)" },
-                { label: "Marital Status", val: "Single" },
-                { label: "Blood Group", val: "B +ve" },
-                { label: "Languages", val: "Tamil, English, Hindi" }
-            ],
-            family: [{ rel: "Father", name: "Baskar M (63)", detail: "Mason" }],
-            references: [{ name: "Mr. Gopalakrishnan S", pos: "Manager, NTTF Vellore", phone: "9940303612" }]
-        };
+        // All 4 Pre-Loaded Candidate Resumes
+        const preloadedCandidates = [
+            {
+                id: "cand-yogarajan-01",
+                name: "YOGARAJAN B",
+                position: "Technical Trainer & Design Engineer",
+                joining: "Ready to Join",
+                tagline: "Technical Trainer & Senior Sales / Design Engineer • 6+ Years Experience",
+                phone: "8946017084",
+                email: "yogarajanbaskar@gmail.com",
+                location: "382, Thattanguttai Village, Melmuttukur Post-635806, Gudiyatham Tk, Vellore",
+                formDate: "10-12-2026",
+                currentSalary: "₹29,054",
+                annualSalary: "₹3,78,784 / annum",
+                expectedSalary: "₹42,000",
+                salaryGrowth: "1 Yr: ₹63,000 | 5 Yr: ₹1,00,000 /mo",
+                expTotal: "5 Roles Listed",
+                evaluation: createBlankEvaluation(),
+                documents: [
+                    {
+                        fileName: "1_YOGARAJAN_Resume_2.pdf",
+                        docType: "Resume (PDF)",
+                        uploadedAt: "16-12-2026 03:30 PM",
+                        rawText: "YOGARAJAN B | Technical Trainer & Senior Sales Engineer / Design Engineer | Phone: 8946017084 | Email: yogarajanbaskar@gmail.com | Tool & Die Maker, Technical Sales Engineer, and Technical Trainer with 6+ years of experience."
+                    },
+                    {
+                        fileName: "1_YOGARAJAN B _filled form.docx",
+                        docType: "Application Form (DOCX)",
+                        uploadedAt: "16-12-2026 03:30 PM",
+                        rawText: "APPLICATION FORM | Position: Training Officer | Name: Yogarajan B | DOB: 05-01-2000 | Age: 26 | Blood Group: B+Ve | Present Salary: 29,054/mo | Expected Salary: 42,000/mo."
+                    }
+                ],
+                summary: "Tool & Die Maker, Technical Sales Engineer, and Technical Trainer with 6+ years of experience in tooling, plastic moulding, manufacturing, and skill development. Skilled in CAD (2D/3D), precision machining, process optimization, and quality assurance. Experienced in mentoring technical trainees, conducting classroom and practical workshop training, guiding career development, and managing section operations at NTTF.",
+                achievements: [
+                    "Awarded Best Stall Design & Sales Activity at ComPlast Expo, 2024 - Sri Lanka",
+                    "Awarded Best Stall Design & Sales Support at Arabplast Expo, 2025 - Dubai, UAE",
+                    "Mentored Gold Award-winning student teams at CCQCC 2026, QCFI Chennai Chapter"
+                ],
+                goals: [
+                    { term: "Target Role", text: "Technical Trainer & Design Engineer — mentoring diploma trainees and delivering customer-focused engineering solutions." }
+                ],
+                experience: [
+                    {
+                        role: "Technical Trainer Officer",
+                        org: "Nettur Technical Training Foundation (NTTF)",
+                        period: "2025–2026 (Present)",
+                        highlights: "Delivered technical training in theory, practicals & workshop activities; mentored diploma trainees, TN-TWD trainees & industrial interns; conducted CUMI & DOTE projects; delivered CCQCC quality concepts; specialized in 3D printing, additive manufacturing & CAD design; managed section operations."
+                    },
+                    {
+                        role: "Design Engineer & Sales Executive",
+                        org: "Extreme Feed Screw Coating Pvt Ltd, Chennai",
+                        period: "2023–2025",
+                        highlights: "Developed precision components, Screws & Coatings solutions; Coating Drawing & Design, Site Drafting Works; Technical Sales & Supporting, Customer Handling, Costing; Domestic & International Exhibition Stall Design & Fabrication."
+                    },
+                    {
+                        role: "Technical Sales Engineer & Designer",
+                        org: "NRH Industrial & Auto Machineries, Chennai",
+                        period: "2022–2023",
+                        highlights: "Created technical drafts for tooling and manufacturing processes; assisted in tool analysis and development; Auxiliary Machine Installation & Service Support; Screw & Barrel and Injection Moulding Parts sales & marketing."
+                    },
+                    {
+                        role: "Junior Tool Maker (J.E)",
+                        org: "Sun Moulds & Dies, K.J.K International Pvt Ltd",
+                        period: "2021–2022",
+                        highlights: "Assembled and maintained moulding tools; performed tool and component quality inspection; supported new tool making and NPD projects; specialized in precision machining and tool fitting."
+                    },
+                    {
+                        role: "Tool Maker",
+                        org: "Motherson Automotive Technologies & Engineering Pvt Ltd",
+                        period: "2020–2021",
+                        highlights: "Conducted preventive maintenance to ensure operational efficiency; Critical Breakdown Maintenance, New Tool Development; fabrication & maintenance of automotive tooling components."
+                    }
+                ],
+                skills: [
+                    "Technical Training & Industrial Skill Development",
+                    "CAD Design, 3D Printing & Additive Manufacturing",
+                    "Mould Design, Assembly & New Tool Making",
+                    "Welding Precision Fitting (Arc & Micro)",
+                    "Preventive & Breakdown Troubleshooting",
+                    "Vendor Handling, Cost Estimation & Quotation Negotiation",
+                    "Auxiliary Setup, Machine Installation & Service",
+                    "Teamwork, Adaptability & Leadership"
+                ],
+                tools: ["AutoCAD", "NX CAD", "SolidWorks", "Fusion 360", "Creo", "Canva", "MS Office, Excel & PPT"],
+                education: [
+                    { degree: "Diploma in Tool & Die Making", inst: "Nettur Technical Training Foundation (NTTF), Vellore", year: "2020 • CGPA: 7.23" },
+                    { degree: "Diploma in Product Design", inst: "CADD Centre, Gudiyatham", year: "Verified" }
+                ],
+                personal: [
+                    { label: "DOB / Age", val: "05-01-2000 (26 Yrs)" },
+                    { label: "Marital Status", val: "Single" },
+                    { label: "Blood Group", val: "B +ve" },
+                    { label: "Languages", val: "Tamil, English, Hindi" }
+                ],
+                family: [{ rel: "Father", name: "Baskar M (63)", detail: "Mason" }],
+                references: [{ name: "Mr. Gopalakrishnan S", pos: "Manager, NTTF Vellore", phone: "9940303612" }]
+            },
+            {
+                id: "cand-gopalakrishnan-02",
+                name: "GOPALA KRISHNAN S",
+                position: "Assistant Manager",
+                joining: "Immediate / As Discussed",
+                tagline: "Assistant Manager & Experienced CNC/CAM/Tooling Trainer • 20+ Years Experience",
+                phone: "9940303612",
+                email: "rathnagopala@gmail.com",
+                location: "No. 4 Uthiran Street, Kambarajapuram, Thiruvalam Post - 632515, Vellore Dt",
+                formDate: "16-12-2026",
+                currentSalary: "N/A",
+                annualSalary: "Not Listed in Resume",
+                expectedSalary: "Negotiable",
+                salaryGrowth: "As per role & discussion",
+                expTotal: "5 Roles Listed (20+ Yrs)",
+                evaluation: createBlankEvaluation(),
+                documents: [
+                    {
+                        fileName: "2_Gopala Krishnan Resume.pdf",
+                        docType: "Resume (PDF)",
+                        uploadedAt: "16-12-2026 03:30 PM",
+                        rawText: "GOPALA KRISHNAN S | ASSISTANT MANAGER | Phone: 9940303612 | Email: rathnagopala@gmail.com | Experienced Trainer (CNC, CAM, Tooling) with 20+ years in Manufacturing & Training."
+                    }
+                ],
+                summary: "Experienced Trainer (CNC, CAM, Tooling) with 20+ years in Manufacturing & Training. Specialized in CNC Turning, CNC Milling, Press Tool Maintenance, and Tool Design with a strong background in Training & Skill Development for industrial and academic trainees.",
+                achievements: [
+                    "Certified Assessor – CGSSC (NSDC), New Delhi (2016–2025)",
+                    "Certified Assessor – TNSDC (2024–2025) & Indian Institute of Welding (IIW), Kolkata (Since 2024)",
+                    "Conducted Skill Assessments at Caterpillar, Nippon Paint, Schwing Stetter, and LRT across Assembly, CNC Machining, Welding, Paint Process & Warehouse Operations",
+                    "Performed Process Study & Layout Optimization at Avon Hydraulics, improving productivity"
+                ],
+                goals: [
+                    { term: "Target Role", text: "Assistant Manager / Technical Training Lead — driving CNC, CAD/CAM, Tool Design training, and 5S/quality audits." }
+                ],
+                experience: [
+                    {
+                        role: "Assistant Manager – NTTF",
+                        org: "Nettur Technical Training Foundation, Vellore",
+                        period: "2025 (Present)",
+                        highlights: "Lead workshop operations and technical training in CNC, CAD/CAM, and Tool Design; handle Press Tool, Mould, and CNC project activities on the shop floor; conduct audits ensuring 5S, safety, and quality compliance; guide trainees in practical skills."
+                    },
+                    {
+                        role: "Trainer – Training & Development",
+                        org: "Tecnisia CNC Solutions",
+                        period: "2015–2025",
+                        highlights: "Conduct CNC Programming (Turning & Milling) & Machine Operation Training; train on Offsets, Tool Setup, Cutting Speed & Feed Calculations; deliver 2D/3D and industrial sample-based practical sessions; conduct workshops on 5S, SPC, PFMEA."
+                    },
+                    {
+                        role: "Assistant Engineer – Tool Room / CNC",
+                        org: "Wheels India Ltd (TVS)",
+                        period: "2005–2015",
+                        highlights: "Managed Tool Room Operations, manpower, and machine planning; implemented TPM, Kaizen, Poka-Yoke, and Quality Circle practices; expertise in Tool Maintenance, Modification, and Root Cause Analysis; hands-on with Press Tools (Blanking, Forming, Piercing, Progressive)."
+                    },
+                    {
+                        role: "Tool Maker",
+                        org: "Texmo Industries",
+                        period: "2003–2004",
+                        highlights: "Manufactured and maintained Press Tools & Components; skilled in Conventional Machines and Tool Breakdown Analysis."
+                    },
+                    {
+                        role: "Trainee – PDC Die Service",
+                        org: "Sundaram Clayton (TVS)",
+                        period: "2003",
+                        highlights: "Maintained Pressure Die Casting (PDC) Dies and performed Die Polishing & Repairs; ensured production continuity by addressing die breakdowns."
+                    }
+                ],
+                skills: [
+                    "CNC Programming & Operation (Turning/Milling)",
+                    "Tool Design & Press Tool Maintenance",
+                    "5S, TPM, Kaizen, SPC & PFMEA",
+                    "Poka-Yoke & Quality Circle Practices",
+                    "Root Cause Analysis & Tool Breakdown Analysis",
+                    "Industrial Skill Assessment & Auditing",
+                    "Confident, Positive Attitude, Hardworking & Punctual"
+                ],
+                tools: ["AutoCAD", "Mastercam", "Fusion 360", "MS Office & Excel"],
+                education: [
+                    { degree: "Diploma in Mechanical Engineering (DME)", inst: "IME, Mumbai", year: "2015" },
+                    { degree: "Certificate in Tool & Die Making (CTDM)", inst: "NTTF, Vellore", year: "2003" }
+                ],
+                personal: [
+                    { label: "Location", val: "Thiruvalam, Vellore Dt" },
+                    { label: "Experience", val: "20+ Years" },
+                    { label: "Certifications", val: "NSDC, TNSDC, IIW" },
+                    { label: "Strengths", val: "Communication, Leadership" }
+                ],
+                family: [{ rel: "Details", name: "Not Listed in Resume PDF", detail: "Inspect Document" }],
+                references: [{ name: "Available on Request", pos: "NTTF / Industrial References", phone: "9940303612" }]
+            },
+            {
+                id: "cand-manikandan-03",
+                name: "P. MANIKANDAN",
+                position: "Senior Lecturer – Mechanical Engineering",
+                joining: "Immediate / As Discussed",
+                tagline: "Mechanical Engineering Lecturer & CAD/CAM Specialist • 10 Years Teaching Experience",
+                phone: "+91 9962647647",
+                email: "mani87cpt@gmail.com",
+                location: "7/239, Nagathammankovil Street, Bharathiyaar Nagar, Kundrathur, Chennai - 600069",
+                formDate: "16-12-2026",
+                currentSalary: "N/A",
+                annualSalary: "Not Listed in Resume",
+                expectedSalary: "Negotiable",
+                salaryGrowth: "As per role & discussion",
+                expTotal: "3 Roles Listed (10 Yrs)",
+                evaluation: createBlankEvaluation(),
+                documents: [
+                    {
+                        fileName: "3_MANIKANDAN.P_Resume.docx",
+                        docType: "Resume (DOCX)",
+                        uploadedAt: "16-12-2026 03:30 PM",
+                        rawText: "P.MANIKANDAN | +91 9962647647 | mani87cpt@gmail.com | Senior Lecturer – Mechanical Engineering Department | 10 years of dedicated teaching experience within leading polytechnic institutions."
+                    }
+                ],
+                summary: "Accomplished and industry-grounded Mechanical Engineering Lecturer with 10 years of dedicated teaching experience within leading polytechnic institutions. Recognized for a practical approach to engineering pedagogy, bridging thermodynamics, fluid mechanics, and manufacturing theories with hands-on workshop realities, Outcome-Based Education (OBE), and CNC/Lathe laboratory management.",
+                achievements: [
+                    "Produced above 80% result every year in DOTE Examinations",
+                    "Spearheaded Outcome-Based Education (OBE) models, achieving a 15% increase in course alignment with regional manufacturing criteria",
+                    "Minimized CNC & Lathe lab machine downtime by 22% through preventative maintenance routines and raised Fluid Power lab pass rates by 12%",
+                    "Completed Naan Mudhalvan FDPs in Industry 4.0, Electric Vehicle Technology, Additive Manufacturing, and CNC Turning (2024–2025)"
+                ],
+                goals: [
+                    { term: "Target Role", text: "Senior Lecturer / Technical Training Officer — mentoring diploma trainees in CAD/CAM, CNC operations, and capstone fabrication projects." }
+                ],
+                experience: [
+                    {
+                        role: "Senior Lecturer – Mechanical Engineering Department",
+                        org: "AMK Technological Polytechnic College, Chennai, Tamil Nadu",
+                        period: "June 2019 – Present",
+                        highlights: "Deliver lectures and practical workshop training to 120+ diploma students per semester; spearheaded OBE integration (+15% industry alignment); manage departmental CNC & Lathe Machining Lab (-22% downtime); Faculty Advisor for 5+ annual capstone fabrication projects; secured internships for 95%+ of students."
+                    },
+                    {
+                        role: "Lecturer – Mechanical Engineering Department",
+                        org: "T.S. Srinivasan Centre for Polytechnic College, Chennai, Tamil Nadu",
+                        period: "June 2015 – April 2018",
+                        highlights: "Conducted instructional modules in Engineering Drawing, Fluid Mechanics, and Applied Thermodynamics; redesigned Fluid Power Systems Lab manual (+12% pass rate); updated mechanical drafting curriculum to AutoCAD and SolidWorks; supervised safety drills across Fitting, Welding, and Carpentry workshops."
+                    },
+                    {
+                        role: "Assistant Lecturer – Mechanical Engineering (Part Time)",
+                        org: "Govt Polytechnic College, Chennai, Tamil Nadu",
+                        period: "June 2014 – March 2015",
+                        highlights: "Co-taught introductory workshop practice modules and evaluated machine tool operations; conducted lectures & practicals in Engineering Graphics/Drawing; provided hands-on AutoCAD drafting training."
+                    }
+                ],
+                skills: [
+                    "Outcome-Based Education (OBE) & Curriculum Mapping",
+                    "Technical Lecture Delivery & Student Assessment",
+                    "CAD/CAM Simulation & Engineering Drawing",
+                    "Thermodynamics & Fluid Power Systems",
+                    "Machining Operations (Lathe, Milling) & CNC Lab Management",
+                    "Workshop Safety & Preventative Maintenance",
+                    "Leadership & Organizational Skills"
+                ],
+                tools: ["AutoCAD", "SolidWorks", "CNC Programming Tools", "Google Classroom", "MS Office, Word, Excel & PPT"],
+                education: [
+                    { degree: "M.E – CAD/CAM (Pursuing)", inst: "Arignar Anna Institute of Science & Technology, Sriperumbudur (Anna University)", year: "Pursuing" },
+                    { degree: "B.E – Mechanical Engineering", inst: "Loyola Institute of Technology (Anna University)", year: "68%" },
+                    { degree: "Diploma in Mechanical Engineering (DME)", inst: "Central Polytechnic College, Tharamani (DOTE)", year: "71%" },
+                    { degree: "H.Sc & SSLC", inst: "St. Thomas HSS (72%) & R.C.M. High School (88.4%)", year: "State Board" }
+                ],
+                personal: [
+                    { label: "DOB / Gender", val: "07.05.1987 • Male" },
+                    { label: "Marital Status", val: "Married" },
+                    { label: "Nationality", val: "Indian" },
+                    { label: "Languages", val: "Tamil, English" }
+                ],
+                family: [{ rel: "Father", name: "Palani G (Late)", detail: "Permanent Resident, Kundrathur" }],
+                references: [{ name: "Academic & DOTE References", pos: "AMK / T.S. Srinivasan Polytechnic", phone: "+91 9962647647" }]
+            },
+            {
+                id: "cand-rajeshkumar-04",
+                name: "RAJESH .K",
+                position: "Tool & Die Engineer / Technician",
+                joining: "Immediate / As Discussed",
+                tagline: "Tool & Die Maker, Mould Maintenance & Tool Room Engineer • 5+ Years Experience",
+                phone: "+91 8056649810",
+                email: "rajeshkumar.rajesh1517@mail.com",
+                location: "Sri City, Andhra Pradesh / Chennai, Tamil Nadu",
+                formDate: "16-12-2026",
+                currentSalary: "N/A",
+                annualSalary: "Not Listed in Resume",
+                expectedSalary: "Negotiable",
+                salaryGrowth: "As per role & discussion",
+                expTotal: "3 Roles Listed",
+                evaluation: createBlankEvaluation(),
+                documents: [
+                    {
+                        fileName: "4_Rajeshkumar Resume_3.PDF",
+                        docType: "Resume (PDF)",
+                        uploadedAt: "16-12-2026 03:30 PM",
+                        rawText: "Rajesh .K | +918056649810 | rajeshkumar.rajesh1517@mail.com | linkedin.com/in/rajesh-kumar-192874198 | TOOL AND DIE MAKING | Motherson Automotive, PWDS Extrusion, Aisan Auto Parts."
+                    }
+                ],
+                summary: "Tool and Die Making Engineer & Technician experienced in injection molding dies, extrusion dies, tool life monitoring, preventive and breakdown maintenance, laser welding, and conventional tool room machining. Focused on eliminating frequent breakdowns, maintaining MTBR/MTBF within allowed ranges, and designing prototype tooling in SolidWorks and AutoCAD.",
+                achievements: [
+                    "Maintained MTBR and MTBF within allowed operational ranges at Aisan Auto Parts India Pvt Ltd",
+                    "Eliminated frequent tool breakdowns and modified production tools to increase output within all specifications",
+                    "Hobbies & Interests: Reading Books, Listening to Music, Travel, Learning Languages"
+                ],
+                goals: [
+                    { term: "Target Role", text: "Tool & Die Engineer / Technical Trainer — applying tool room maintenance, CAD prototyping, and fault root-cause analysis." }
+                ],
+                experience: [
+                    {
+                        role: "Engineer",
+                        org: "Aisan Auto Parts India Pvt Ltd, Sri City, Andhra Pradesh",
+                        period: "2023 – Till Date",
+                        highlights: "Monitoring tool life activities and tool history cards; reconditioning and repairing tools; completing plan vs. actual preventive maintenance; modifying tools per production requirements to increase output within specs; maintaining MTBR and MTBF; analyzing and eliminating frequent breakdowns."
+                    },
+                    {
+                        role: "Junior Engineer",
+                        org: "PWDS Extrusion Pvt Ltd, Sulur, Coimbatore",
+                        period: "2022 – 2023",
+                        highlights: "Extrusion dies preventive maintenance and modification works; troubleshooting techniques; handled laser welding technologies in dies; die polishing works per standards; analyzed preventive actions and designed prototype tooling using SolidWorks and AutoCAD."
+                    },
+                    {
+                        role: "Technician",
+                        org: "Motherson Automotive Tech and Engineering, Sriperumbudur, Chennai",
+                        period: "2018 – 2020",
+                        highlights: "Handled high and low tonnage molds in injection molding; preventive and breakdown maintenance of molds; operated all tool room conventional machines properly and safely; applied flash reducing techniques in dies; tool design and mold fit/function inspection."
+                    }
+                ],
+                skills: [
+                    "Repair & Maintenance of Dies and Moulds",
+                    "Root Cause Fault Analysis & Troubleshooting",
+                    "Laser Welding & Die Polishing",
+                    "MTBR / MTBF & Tool History Card Management",
+                    "Conventional Tool Room Machine Operation",
+                    "Understanding of Engineering Drawings",
+                    "Works Well Under Pressure & Problem Solving",
+                    "Good Verbal Communication & Teamwork"
+                ],
+                tools: ["SolidWorks", "AutoCAD", "Laser Welding Systems", "Conventional Tool Room Machines"],
+                education: [
+                    { degree: "B.E – Mechanical Engineering", inst: "Vels University", year: "2022–2026 • 76%" },
+                    { degree: "High School Diploma – Tool and Die Engineering", inst: "Gedee Technical Training Institute, Coimbatore", year: "2015–2018 • 70%" },
+                    { degree: "SSLC", inst: "Balaji Higher Sec School, Pondicherry", year: "2015 • 89%" }
+                ],
+                personal: [
+                    { label: "LinkedIn", val: "linkedin.com/in/rajesh-kumar-192874198" },
+                    { label: "Current Base", val: "Sri City, AP / Chennai" },
+                    { label: "Core Trade", val: "Tool & Die Making" },
+                    { label: "Qualification", val: "B.E Mech + Tool & Die Diploma" }
+                ],
+                family: [{ rel: "Details", name: "Not Listed in Resume PDF", detail: "Inspect Document" }],
+                references: [{ name: "Available on Request", pos: "Aisan Auto Parts / PWDS / Motherson", phone: "+91 8056649810" }]
+            }
+        ];
 
-        let candidatesList = JSON.parse(localStorage.getItem('ettf_candidates_final_v1')) || [defaultYogarajan];
-        let activeCandidateId = localStorage.getItem('ettf_active_final_v1') || candidatesList[0].id;
+        let candidatesList = JSON.parse(localStorage.getItem('ettf_candidates_all4_v1')) || preloadedCandidates;
+        let activeCandidateId = localStorage.getItem('ettf_active_all4_v1') || candidatesList[0].id;
 
         function saveState() {
-            localStorage.setItem('ettf_candidates_final_v1', JSON.stringify(candidatesList));
-            localStorage.setItem('ettf_active_final_v1', activeCandidateId);
+            localStorage.setItem('ettf_candidates_all4_v1', JSON.stringify(candidatesList));
+            localStorage.setItem('ettf_active_all4_v1', activeCandidateId);
         }
 
         function getActiveCandidate() {
@@ -665,9 +941,6 @@
             return (cleanFile || "Candidate").toUpperCase();
         }
 
-        // =========================================================================
-        // COMPLETE, UNIFIED CANDIDATE & RESUME PARSER (ALL VARIABLES DEFINED)
-        // =========================================================================
         function parseNewCandidate(resumeFile, resumeText, formFile, formText) {
             const primaryFileName = resumeFile ? resumeFile.name : formFile.name;
             const combined = normalizeSpacedWords(`${formText}\n${resumeText}`);
@@ -678,20 +951,18 @@
                 return m && m[1] ? cleanLine(m[1]) : fallback;
             };
 
-            // 1. Name, Phone, Email, Location, Role
             const name = extractPersonName(lines, primaryFileName);
             const phone = grab(/(\+?\d{1,3}[\s-]?\d{10}|\b\d{10}\b)/, "Not Provided");
             const email = grab(/([a-zA-Z0-9._-]+@[a-zA-Z0-9._-]+\.[a-zA-Z0-9_-]+)/i, "Not Provided");
             const cityMatch = combined.match(/\b(Chennai|Coimbatore|Vellore|Pondicherry|Sri City|Bengaluru|Hyderabad|Madurai|Mumbai|Delhi|Thiruvalam|Sulur|Sriperumbudur|Ambattur|Guindy|Tambaram)\b/i);
             const location = grab(/Present Address\s*([^\n]+)/i, cityMatch ? `${cityMatch[0]}, India` : "India");
 
-            const roleMatch = combined.match(/\b(Assistant Manager|Assistant Engineer|Junior Engineer|Training Officer|Technical Trainer|AI Engineer|Data Analyst|Trade Analyst|Design Engineer|Production Engineer|Quality Engineer|Maintenance Engineer|Technician|Software Engineer|Engineer|Manager|Analyst|Developer)\b/i);
+            const roleMatch = combined.match(/\b(Assistant Manager|Assistant Engineer|Junior Engineer|Training Officer|Technical Trainer|Senior Lecturer|Lecturer|AI Engineer|Data Analyst|Trade Analyst|Design Engineer|Production Engineer|Quality Engineer|Maintenance Engineer|Technician|Software Engineer|Engineer|Manager|Analyst|Developer)\b/i);
             const position = grab(/Position applied for:\s*([A-Za-z\s\/]+)/i, "").replace('✓', '').trim()
                 || (roleMatch ? roleMatch[0] : "Applicant");
 
-            // 2. Regex helpers for sections
             const dateRangeRe = /\b(?:(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s*)?(?:19|20)\d{2}\s*(?:-|–|—|to)\s*(?:(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s*)?(?:(?:19|20)\d{2}|present|current|till\s*date|now)\b/i;
-            const roleKeywordRe = /\b(senior|sr\.?|junior|jr\.?|lead|principal|assistant|associate)?\s*(software|data|ai|ml|machine learning|trade|design|production|maintenance|quality|test|automation|full\s*stack|frontend|backend|cloud|devops|training|technical)?\s*(engineer|analyst|developer|officer|trainer|instructor|technician|specialist|consultant|manager|supervisor|executive|intern|trainee)\b/i;
+            const roleKeywordRe = /\b(senior|sr\.?|junior|jr\.?|lead|principal|assistant|associate)?\s*(software|data|ai|ml|machine learning|trade|design|production|maintenance|quality|test|automation|full\s*stack|frontend|backend|cloud|devops|training|technical)?\s*(engineer|analyst|developer|officer|trainer|instructor|lecturer|technician|specialist|consultant|manager|supervisor|executive|intern|trainee)\b/i;
             const eduOnlyRe = /\b(b\.?\s*e\.?|b\.?\s*tech|m\.?\s*e\.?|m\.?\s*tech|b\.?\s*sc|m\.?\s*sc|bca|mca|mba|sslc|hsc|10th|12th|high school diploma|diploma|degree\s*:|university|institute|college|school|cgpa)\b/i;
 
             const summaryLines = [];
@@ -707,7 +978,6 @@
                 const line = lines[i];
                 const lowHeading = line.toLowerCase().replace(/[^a-z\s]/g, "").trim();
 
-                // Detect Section Headings
                 if (/^(summary|professional summary|career summary|objective|career objective|profile|about me)$/.test(lowHeading)) {
                     activeSection = "summary";
                     continue;
@@ -716,29 +986,27 @@
                     activeSection = "experience";
                     continue;
                 }
-                if (/^(education|educational qualification|academic qualification|academic background|qualifications)$/.test(lowHeading)) {
+                if (/^(education|educational qualification|academic qualification|academic background|qualifications|professional qualification)$/.test(lowHeading)) {
                     if (currentExpCard) { experienceRoles.push(currentExpCard); currentExpCard = null; }
                     activeSection = "education";
                     continue;
                 }
-                if (/^(skills|technical skills|core competencies|key skills)$/.test(lowHeading)) {
+                if (/^(skills|technical skills|core competencies|core competencies technical skills|key skills)$/.test(lowHeading)) {
                     if (currentExpCard) { experienceRoles.push(currentExpCard); currentExpCard = null; }
                     activeSection = "skills";
                     continue;
                 }
-                if (/^(achievements|awards|certifications|honors|projects|hobbies|interests)$/.test(lowHeading)) {
+                if (/^(achievements|awards|certifications|certifications training|honors|projects|hobbies|interests)$/.test(lowHeading)) {
                     if (currentExpCard) { experienceRoles.push(currentExpCard); currentExpCard = null; }
                     activeSection = "highlights";
                     continue;
                 }
 
-                // Skip contact/name noise
                 if (line.includes('@') || /linkedin\.com|http/i.test(line) || /^\+?\d[\d\s-]{8,}$/.test(line) || line.toUpperCase() === name) {
                     continue;
                 }
 
-                // Education check
-                if (eduOnlyRe.test(line) && !/worked|handled|maintained|monitored|designed|developed|trained|mentored/i.test(line)) {
+                if (eduOnlyRe.test(line) && !/worked|handled|maintained|monitored|designed|developed|trained|mentored|deliver|spearheaded/i.test(line)) {
                     const yrMatch = line.match(/\(\s*([^)]+)\s*\)|\b(?:19|20)\d{2}(?:\s*[-–]\s*(?:19|20)\d{2})?\b/);
                     educationList.push({
                         degree: line,
@@ -748,7 +1016,6 @@
                     continue;
                 }
 
-                // Experience Role + Date detection
                 const hasDate = dateRangeRe.test(line);
                 const hasRole = roleKeywordRe.test(line) && !eduOnlyRe.test(line);
 
@@ -774,7 +1041,6 @@
                     continue;
                 }
 
-                // Route line to active bucket
                 if (activeSection === "experience" && currentExpCard) {
                     if (currentExpCard.bullets.length < 6) currentExpCard.bullets.push(line);
                 } else if (activeSection === "experience") {
@@ -792,22 +1058,19 @@
                     if (summaryLines.length < 5) summaryLines.push(line);
                 }
 
-                // Also capture high-impact award/achievement lines anywhere
-                if (/\b(award|gold|silver|best|certified|certification|expo|ccqcc|qcfi|achieved|reduced|improved)\b/i.test(line) && line.length < 220) {
+                if (/\b(award|gold|silver|best|certified|certification|expo|ccqcc|qcfi|achieved|reduced|improved|fdp)\b/i.test(line) && line.length < 220) {
                     highlightLines.push(line);
                 }
             }
 
             if (currentExpCard) experienceRoles.push(currentExpCard);
 
-            // 3. Build Summary
             let summary = summaryLines.join(" ").trim();
             if (!summary) {
                 summary = `${name} — ${position} profile extracted from ${primaryFileName}.`;
             }
             if (summary.length > 380) summary = summary.substring(0, 377).trim() + "...";
 
-            // 4. Build Experience Array
             const formattedExperience = experienceRoles.length > 0
                 ? experienceRoles.slice(0, 6).map(r => ({
                     role: r.role || position,
@@ -822,12 +1085,10 @@
                     highlights: summary
                 }];
 
-            // 5. Build Technical & Software Tools (Safely defined!)
-            const knownTools = ["SolidWorks", "AutoCAD", "NX CAD", "Fusion 360", "Creo", "CATIA", "ANSYS", "CNC", "5S", "TPM", "Kaizen", "SPC", "PFMEA", "Python", "SQL", "Power BI", "Tableau", "MS Office", "Excel", "PowerPoint", "Streamlit", "NLP", "LLM", "RAG"];
+            const knownTools = ["SolidWorks", "AutoCAD", "NX CAD", "Mastercam", "Fusion 360", "Creo", "CATIA", "ANSYS", "CNC", "5S", "TPM", "Kaizen", "SPC", "PFMEA", "Python", "SQL", "Power BI", "Tableau", "MS Office", "Excel", "PowerPoint", "Canva"];
             const foundTools = knownTools.filter(t => new RegExp(`\\b${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(combined));
             const tools = foundTools.length > 0 ? foundTools : ["Engineering & Office Tools"];
 
-            // 6. Build Skills
             const skills = Array.from(new Set(
                 skillLines
                     .flatMap(s => s.split(/[,•]+/))
@@ -839,12 +1100,10 @@
                 skills.push(...(foundTools.length > 0 ? foundTools : ["Domain Expertise", "Problem Solving", "Teamwork"]));
             }
 
-            // 7. Build Education
             const education = educationList.length > 0
                 ? educationList.slice(0, 6)
                 : [{ degree: "Qualification details in uploaded resume", inst: "See Attached File", year: "Verified" }];
 
-            // 8. Build Highlights & Achievements
             let achievements = Array.from(new Set(highlightLines)).slice(0, 5);
             if (achievements.length === 0) {
                 formattedExperience.forEach(exp => {
@@ -857,7 +1116,6 @@
                 achievements = [summary];
             }
 
-            // 9. Career Focus
             const goals = [
                 {
                     term: "Target Role",
@@ -865,8 +1123,7 @@
                 }
             ];
 
-            // 10. Statutory & Form fields
-            const dob = grab(/Date of Birth:\s*([\d-]+)/i, "N/A");
+            const dob = grab(/Date of Birth\s*:?\s*([\d.-]+)/i, "N/A");
             const age = grab(/Age:\s*(\d+)/i, "");
             const blood = grab(/Blood group\s*([A-Za-z0-9\+\-]+)/i, "N/A");
             const uan = grab(/UAN No\.?:\s*(\d+)/i, "N/A");
@@ -879,7 +1136,7 @@
             if (resumeFile) {
                 docs.push({
                     fileName: resumeFile.name,
-                    docType: "Resume (PDF)",
+                    docType: resumeFile.name.toLowerCase().endsWith('.docx') ? "Resume (DOCX)" : "Resume (PDF)",
                     uploadedAt: nowStr,
                     rawText: resumeText
                 });
@@ -923,8 +1180,8 @@
                     { label: "UAN No.", val: uan },
                     { label: "PAN No.", val: pan }
                 ],
-                family: [{ rel: "Details", name: formFile ? "Check Uploaded Form" : "Not in Resume PDF", detail: "Inspect Document" }],
-                references: [{ name: "Reference Contacts", pos: formFile ? "Check Uploaded Form" : "Not in Resume PDF", phone: "Inspect Document" }]
+                family: [{ rel: "Details", name: formFile ? "Check Uploaded Form" : "Not in Resume", detail: "Inspect Document" }],
+                references: [{ name: "Reference Contacts", pos: formFile ? "Check Uploaded Form" : "Not in Resume", phone: "Inspect Document" }]
             };
         }
 
@@ -933,7 +1190,7 @@
             const formFile = document.getElementById('file-form').files[0];
 
             if (!resumeFile && !formFile) {
-                alert("Please select at least one file (Resume PDF or Filled Form DOCX/PDF) to upload.");
+                alert("Please select at least one file (Resume PDF/DOCX or Filled Form DOCX/PDF) to upload.");
                 return;
             }
 
@@ -941,7 +1198,13 @@
             statusEl.classList.remove('hidden');
 
             try {
-                const resumeText = resumeFile ? await extractPdfTextWithSentencesAndOCR(resumeFile, m => statusEl.textContent = m) : "";
+                let resumeText = "";
+                if (resumeFile) {
+                    resumeText = resumeFile.name.toLowerCase().endsWith('.docx')
+                        ? await extractDocxText(resumeFile)
+                        : await extractPdfTextWithSentencesAndOCR(resumeFile, m => statusEl.textContent = m);
+                }
+
                 let formText = "";
                 if (formFile) {
                     formText = formFile.name.toLowerCase().endsWith('.pdf')
@@ -970,8 +1233,8 @@
         }
 
         function resetAllCandidates() {
-            candidatesList = [defaultYogarajan];
-            activeCandidateId = defaultYogarajan.id;
+            candidatesList = JSON.parse(JSON.stringify(preloadedCandidates));
+            activeCandidateId = candidatesList[0].id;
             saveState();
             renderAll();
             renderCandidateDirectory();
@@ -1199,7 +1462,6 @@
         function handleFileLabel(input, labelId) { if (input.files && input.files[0]) document.getElementById(labelId).textContent = `Selected: ${input.files[0].name}`; }
         function renderAll() { renderNavigationBars(); renderDashboard(); }
 
-        // Evaluation drawer functions
         async function handleEvalFileUpload(input) {
             const file = input.files[0];
             if (!file) return;
