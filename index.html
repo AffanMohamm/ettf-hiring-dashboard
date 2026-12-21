@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ETTF Hiring Dashboard</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
@@ -35,7 +36,6 @@
         #eval-side-drawer.open {
             transform: translateX(0);
         }
-        /* Official A4 Paper Sheet Styling for Word / Form Full-Page View */
         .a4-sheet {
             background: #FFFFFF;
             width: 100%;
@@ -80,7 +80,10 @@
                     E
                 </div>
                 <div class="min-w-0">
-                    <h1 class="font-display font-bold text-lg sm:text-xl tracking-tight leading-none truncate">ETTF Hiring Dashboard</h1>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-display font-bold text-lg sm:text-xl tracking-tight leading-none truncate">ETTF Hiring Dashboard</h1>
+                        <span id="db-status-badge" class="px-2 py-0.5 rounded-full bg-slate-900/40 border border-white/20 text-[10px] font-bold text-amber-200 whitespace-nowrap">Local Mode</span>
+                    </div>
                     <p class="text-[11px] text-indigo-100 mt-0.5 truncate">Candidate Profiles, Full-Page Documents & Interviewer Evaluation</p>
                 </div>
             </div>
@@ -93,12 +96,12 @@
 
                 <button onclick="toggleDirectoryModal()" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs sm:text-sm border border-white/30 flex items-center gap-1.5 transition cursor-pointer">
                     <span>👥 Candidates</span>
-                    <span id="candidate-count-badge" class="px-2 py-0.5 rounded-full bg-white text-indigo-800 font-extrabold text-xs">4</span>
+                    <span id="candidate-count-badge" class="px-2 py-0.5 rounded-full bg-white text-indigo-800 font-extrabold text-xs">7</span>
                 </button>
 
                 <button onclick="toggleDocsModal()" class="px-3.5 py-2 rounded-xl bg-cyan-400/25 hover:bg-cyan-400/35 text-white font-bold text-xs sm:text-sm border border-cyan-200/40 flex items-center gap-1.5 transition cursor-pointer">
                     <span>📂 Documents</span>
-                    <span id="doc-count-badge" class="px-2 py-0.5 rounded-full bg-white text-indigo-800 font-extrabold text-xs">8</span>
+                    <span id="doc-count-badge" class="px-2 py-0.5 rounded-full bg-white text-indigo-800 font-extrabold text-xs">12</span>
                 </button>
 
                 <button onclick="toggleUploadModal()" class="px-3.5 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-xs sm:text-sm shadow-sm flex items-center gap-1 transition cursor-pointer">
@@ -120,8 +123,6 @@
     </header>
 
     <main class="max-w-7xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
-
-        <!-- Top Hero + Compensation Row -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
             <div class="lg:col-span-7 rounded-3xl bg-gradient-to-br from-indigo-600 via-blue-600 to-cyan-500 text-white p-6 shadow-xl relative overflow-hidden flex items-center">
                 <div class="absolute -right-10 -top-10 w-44 h-44 rounded-full bg-white/10 blur-xl"></div>
@@ -175,7 +176,6 @@
             </div>
         </div>
 
-        <!-- Main Bento Grid -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
             <div class="lg:col-span-4 space-y-5 min-w-0">
                 <div class="glass-card rounded-3xl p-6 border-t-4 border-indigo-500">
@@ -241,7 +241,6 @@
             </div>
         </div>
 
-        <!-- Dossier Row -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch">
             <div class="glass-card rounded-3xl p-6 border-l-4 border-rose-500 min-w-0">
                 <h3 class="font-display font-bold text-xs mb-3 uppercase tracking-wider text-rose-600">Personal & Statutory Details</h3>
@@ -274,9 +273,7 @@
                         Candidate: <strong id="drawer-cand-name" class="text-amber-300">YOGARAJAN B</strong> • Post: <strong id="drawer-cand-post" class="text-cyan-200">Training Officer</strong>
                     </p>
                 </div>
-                <button onclick="closeEvalSideDrawer()" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-lg flex items-center justify-center cursor-pointer transition shrink-0">
-                    &times;
-                </button>
+                <button onclick="closeEvalSideDrawer()" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-lg flex items-center justify-center cursor-pointer transition shrink-0">&times;</button>
             </div>
 
             <div class="mt-4 pt-3 border-t border-white/20 flex flex-wrap items-center justify-between gap-2">
@@ -285,12 +282,10 @@
                         <span>📄 Upload Form (.DOCX / .PDF)</span>
                         <input type="file" accept=".docx,.pdf" class="hidden" onchange="handleEvalFileUpload(this)">
                     </label>
-
                     <button onclick="focusCustomBuilder()" class="px-3.5 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-xs shadow-sm cursor-pointer flex items-center gap-1.5 transition">
                         <span>+ Add Parameter / Question</span>
                     </button>
                 </div>
-
                 <div id="drawer-score-pill" class="hidden px-3 py-1.5 rounded-xl bg-slate-900/50 border border-white/25 text-xs font-extrabold text-amber-300">
                     Total: <span id="drawer-earned-score">0</span> / <span id="drawer-max-score">0</span>
                 </div>
@@ -318,7 +313,6 @@
                         <input type="date" id="ctx-eval-date" onchange="saveEvalMeta()" class="mt-0.5 px-2 py-0.5 rounded-lg bg-white border border-indigo-200 text-xs font-semibold text-slate-800 focus:outline-none">
                     </div>
                 </div>
-
                 <div id="marks-completion-banner" class="hidden pt-2 border-t border-indigo-200/70 flex flex-wrap items-center justify-between gap-2">
                     <span id="marks-completion-label" class="font-bold text-xs"></span>
                     <span id="marks-completion-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold"></span>
@@ -408,7 +402,7 @@
             </div>
             <div id="candidate-directory-list" class="mt-4 space-y-3 overflow-y-auto pr-1 flex-1"></div>
             <div class="mt-5 pt-4 border-t border-slate-100 flex justify-between items-center">
-                <button onclick="resetAllCandidates()" class="text-xs font-semibold text-rose-600 hover:underline cursor-pointer">Reset All 4 Preloaded Candidates</button>
+                <button onclick="resetAllCandidates()" class="text-xs font-semibold text-rose-600 hover:underline cursor-pointer">Reset All 7 Preloaded Candidates</button>
                 <button onclick="toggleDirectoryModal(); toggleUploadModal();" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-sm cursor-pointer">
                     + Add New Candidate
                 </button>
@@ -426,22 +420,18 @@
                 </div>
                 <button onclick="toggleDocsModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold cursor-pointer">&times;</button>
             </div>
-
             <div class="mt-3 flex flex-wrap items-center gap-2">
                 <input type="text" id="doc-search-input" oninput="renderUploadedDocsList()" placeholder="Filter documents by candidate name, filename, or type (Resume / Filled Form)..." class="flex-1 px-4 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-indigo-500">
             </div>
-
             <div id="uploaded-docs-list" class="mt-3 space-y-2.5 overflow-y-auto pr-1 flex-1"></div>
-
             <div class="mt-4 pt-3 border-t border-slate-100 flex justify-end">
                 <button onclick="toggleDocsModal()" class="px-5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer">Close</button>
             </div>
         </div>
     </div>
 
-    <!-- FULL-PAGE DOCUMENT VIEWER OVERLAY (Opens PDFs & Word Docs Full-Screen) -->
+    <!-- FULL-PAGE DOCUMENT VIEWER OVERLAY -->
     <div id="fullpage-doc-overlay" class="no-print fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-md flex flex-col">
-        <!-- Top Viewer Control Bar -->
         <div class="bg-slate-900 text-white px-5 py-3.5 border-b border-slate-700 flex flex-wrap items-center justify-between gap-3 shrink-0">
             <div class="flex items-center gap-3 min-w-0">
                 <span id="fp-doc-icon" class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center text-lg shrink-0">📄</span>
@@ -450,26 +440,14 @@
                     <p id="fp-doc-subtitle" class="text-xs text-slate-300 truncate">Candidate Details</p>
                 </div>
             </div>
-
             <div class="flex items-center gap-2.5">
-                <button id="fp-open-newtab-btn" onclick="openCurrentDocInNewTab()" class="hidden px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs cursor-pointer transition">
-                    Open Native Tab ↗
-                </button>
-                <button onclick="printFullPageDoc()" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs border border-white/20 cursor-pointer transition">
-                    Print Document
-                </button>
-                <button onclick="closeFullPageDoc()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs cursor-pointer transition">
-                    ✕ Close Full View
-                </button>
+                <button id="fp-open-newtab-btn" onclick="openCurrentDocInNewTab()" class="hidden px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs cursor-pointer transition">Open Native Tab ↗</button>
+                <button onclick="printFullPageDoc()" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs border border-white/20 cursor-pointer transition">Print Document</button>
+                <button onclick="closeFullPageDoc()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs cursor-pointer transition">✕ Close Full View</button>
             </div>
         </div>
-
-        <!-- Full-Screen Content Viewport (Native PDF Frame OR Formatted A4 Word/Form Sheet) -->
         <div id="fp-doc-viewport" class="flex-1 overflow-y-auto p-4 sm:p-8 flex justify-center items-start bg-slate-800/80">
-            <!-- Native PDF Iframe (Shown when PDF blob or repo PDF exists) -->
             <iframe id="fp-pdf-frame" class="hidden w-full h-full min-h-[82vh] max-w-6xl rounded-xl bg-white shadow-2xl border border-slate-600"></iframe>
-
-            <!-- Full A4 Paper Sheet (Shown for Word .docx files & official Application Forms) -->
             <div id="fp-a4-container" class="hidden a4-sheet rounded-sm"></div>
         </div>
     </div>
@@ -480,7 +458,7 @@
             <div class="flex items-center justify-between pb-4 border-b border-slate-100">
                 <div>
                     <h3 class="font-display text-xl font-extrabold text-slate-900">Upload Candidate Documents</h3>
-                    <p class="text-xs text-slate-500 mt-0.5">Upload Resume (.PDF / .DOCX) + Filled Application Form (.DOCX / .PDF) to add a candidate.</p>
+                    <p class="text-xs text-slate-500 mt-0.5">Upload Resume (.PDF / .DOCX) + Filled Application Form (.DOCX / .PDF) to save to Supabase.</p>
                 </div>
                 <button onclick="toggleUploadModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold cursor-pointer">&times;</button>
             </div>
@@ -499,7 +477,7 @@
                 </label>
             </div>
             <div id="parse-status" class="hidden mt-4 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800 font-medium">
-                Extracting sentences (including OCR for scanned/handwritten PDFs)...
+                Extracting and uploading to Supabase...
             </div>
             <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-end gap-2">
                 <button onclick="toggleUploadModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">Cancel</button>
@@ -513,7 +491,117 @@
     <script>
         pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
-        // Store session blobs & rich HTML for uploaded files
+        // =========================================================================
+        // SUPABASE CONFIGURATION — Replace these two values with your project keys
+        // =========================================================================
+        const SUPABASE_URL = "https://YOUR_PROJECT_ID.supabase.co";
+        const SUPABASE_ANON_KEY = "YOUR_ANON_PUBLIC_KEY";
+        const STORAGE_BUCKET = "hiring-docs";
+
+        const isSupabaseConfigured =
+            SUPABASE_URL.startsWith("https://") &&
+            !SUPABASE_URL.includes("YOUR_PROJECT_ID") &&
+            !SUPABASE_ANON_KEY.includes("YOUR_ANON_PUBLIC_KEY");
+
+        const sbClient = (isSupabaseConfigured && window.supabase)
+            ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+            : null;
+
+        function setDbStatus(text, isOnline) {
+            const badge = document.getElementById('db-status-badge');
+            if (!badge) return;
+            badge.textContent = text;
+            badge.className = isOnline
+                ? "px-2 py-0.5 rounded-full bg-emerald-400/25 border border-emerald-200/50 text-[10px] font-bold text-emerald-100 whitespace-nowrap"
+                : "px-2 py-0.5 rounded-full bg-slate-900/40 border border-white/20 text-[10px] font-bold text-amber-200 whitespace-nowrap";
+        }
+
+        async function uploadFileToSupabase(file, candidateId) {
+            if (!sbClient || !file) return null;
+            const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+            const storagePath = `${candidateId}/${Date.now()}_${safeName}`;
+            const { error } = await sbClient.storage
+                .from(STORAGE_BUCKET)
+                .upload(storagePath, file, { upsert: true, contentType: file.type || undefined });
+            if (error) {
+                console.warn("Supabase file upload error:", error.message);
+                return null;
+            }
+            return storagePath;
+        }
+
+        async function getSignedDocUrl(storagePath) {
+            if (!sbClient || !storagePath) return null;
+            const { data, error } = await sbClient.storage
+                .from(STORAGE_BUCKET)
+                .createSignedUrl(storagePath, 3600);
+            if (error || !data) return null;
+            return data.signedUrl;
+        }
+
+        async function syncCandidateToSupabase(cand) {
+            if (!sbClient || !cand) return;
+            try {
+                const { error } = await sbClient
+                    .from('ettf_candidates')
+                    .upsert({
+                        id: cand.id,
+                        name: cand.name,
+                        position: cand.position,
+                        data: cand,
+                        updated_at: new Date().toISOString()
+                    }, { onConflict: 'id' });
+                if (!error) setDbStatus("☁ Supabase Synced", true);
+            } catch (err) {
+                console.warn("Supabase sync failed:", err);
+            }
+        }
+
+        async function deleteCandidateFromSupabase(id) {
+            if (!sbClient) return;
+            try {
+                await sbClient.from('ettf_candidates').delete().eq('id', id);
+            } catch (err) {
+                console.warn("Supabase delete failed:", err);
+            }
+        }
+
+        async function loadCandidatesFromSupabase() {
+            if (!sbClient) {
+                setDbStatus("Local Mode (Add Supabase Keys)", false);
+                return;
+            }
+            try {
+                const { data, error } = await sbClient
+                    .from('ettf_candidates')
+                    .select('*')
+                    .order('updated_at', { ascending: false });
+
+                if (error) {
+                    setDbStatus("⚠ DB Error (Local Fallback)", false);
+                    return;
+                }
+
+                if (data && data.length > 0) {
+                    candidatesList = data.map(row => row.data);
+                    activeCandidateId = candidatesList.some(c => c.id === activeCandidateId)
+                        ? activeCandidateId
+                        : candidatesList[0].id;
+                    localStorage.setItem('ettf_candidates_' + STORAGE_VERSION, JSON.stringify(candidatesList));
+                    localStorage.setItem('ettf_active_' + STORAGE_VERSION, activeCandidateId);
+                    renderAll();
+                    renderEvaluationDrawer();
+                } else {
+                    for (const c of preloadedCandidates) {
+                        await syncCandidateToSupabase(c);
+                    }
+                }
+                setDbStatus("☁ Supabase Connected", true);
+            } catch (err) {
+                setDbStatus("⚠ Offline (Local Mode)", false);
+            }
+        }
+
         const sessionFileBlobs = {};
         const sessionDocxHtml = {};
         let currentFullViewUrl = null;
@@ -531,7 +619,6 @@
             };
         }
 
-        // Helper to generate an official A4 Application Form HTML layout (matching your example screenshot)
         function buildOfficialApplicationFormHtml(f) {
             return `
                 <div style="font-family: 'Times New Roman', Georgia, serif; color: #111827;">
@@ -542,9 +629,7 @@
                             <td colspan="2"><strong>Position applied for:</strong> ${f.positionApplied} ✔</td>
                             <td colspan="2"><strong>Date:</strong> ${f.formDate}</td>
                         </tr>
-                        <tr>
-                            <td colspan="4"><strong>Name Mr/Mrs/Ms.:</strong> ${f.fullName}</td>
-                        </tr>
+                        <tr><td colspan="4"><strong>Name Mr/Mrs/Ms.:</strong> ${f.fullName}</td></tr>
                         <tr>
                             <td colspan="2"><strong>Present Address:</strong><br>${f.presentAddress}<br><br><strong>Mobile No.:</strong> ${f.mobile}<br><strong>Email Id:</strong> ${f.email}</td>
                             <td colspan="2"><strong>Permanent Address:</strong><br>${f.permanentAddress}<br><br><strong>Mobile No.:</strong> ${f.mobile}</td>
@@ -571,77 +656,25 @@
                             <td><strong>Weight (kg):</strong> ${f.weight}</td>
                             <td><strong>Blood Group:</strong> ${f.bloodGroup}</td>
                         </tr>
-                        <tr>
-                            <td colspan="4"><strong>Identification Marks:</strong><br>${f.idMarks}</td>
-                        </tr>
-                        <tr>
-                            <td colspan="4"><strong>Major Surgery / Illness / Chronic Disease:</strong> ${f.medical}</td>
-                        </tr>
-                        <tr>
-                            <td colspan="4"><strong>Languages Known:</strong> ${f.languages}</td>
-                        </tr>
+                        <tr><td colspan="4"><strong>Identification Marks:</strong><br>${f.idMarks}</td></tr>
+                        <tr><td colspan="4"><strong>Major Surgery / Illness / Chronic Disease:</strong> ${f.medical}</td></tr>
+                        <tr><td colspan="4"><strong>Languages Known:</strong> ${f.languages}</td></tr>
                     </table>
-
                     <table>
                         <tr><th colspan="5" style="font-size: 14px; background: #E2E8F0;">Family Particulars</th></tr>
-                        <tr>
-                            <th>Relationship</th>
-                            <th>Name</th>
-                            <th>Age</th>
-                            <th>Qualification</th>
-                            <th>Occupation / Income</th>
-                        </tr>
-                        ${f.familyRows.map(r => `
-                            <tr>
-                                <td><strong>${r.rel}</strong></td>
-                                <td>${r.name}</td>
-                                <td>${r.age}</td>
-                                <td>${r.qual}</td>
-                                <td>${r.occ}</td>
-                            </tr>
-                        `).join('')}
+                        <tr><th>Relationship</th><th>Name</th><th>Age</th><th>Qualification</th><th>Occupation / Income</th></tr>
+                        ${f.familyRows.map(r => `<tr><td><strong>${r.rel}</strong></td><td>${r.name}</td><td>${r.age}</td><td>${r.qual}</td><td>${r.occ}</td></tr>`).join('')}
                     </table>
-
                     <table>
                         <tr><th colspan="5" style="font-size: 14px; background: #E2E8F0;">Educational Qualification (from SSLC onwards)</th></tr>
-                        <tr>
-                            <th>Examination Passed</th>
-                            <th>School / College / Institute</th>
-                            <th>Board / University</th>
-                            <th>Year</th>
-                            <th>Class / %</th>
-                        </tr>
-                        ${f.eduRows.map(e => `
-                            <tr>
-                                <td><strong>${e.exam}</strong></td>
-                                <td>${e.inst}</td>
-                                <td>${e.board}</td>
-                                <td>${e.year}</td>
-                                <td>${e.marks}</td>
-                            </tr>
-                        `).join('')}
+                        <tr><th>Examination Passed</th><th>School / College / Institute</th><th>Board / University</th><th>Year</th><th>Class / %</th></tr>
+                        ${f.eduRows.map(e => `<tr><td><strong>${e.exam}</strong></td><td>${e.inst}</td><td>${e.board}</td><td>${e.year}</td><td>${e.marks}</td></tr>`).join('')}
                     </table>
-
                     <table>
                         <tr><th colspan="5" style="font-size: 14px; background: #E2E8F0;">Work History</th></tr>
-                        <tr>
-                            <th>Organisation</th>
-                            <th>Designation</th>
-                            <th>Period</th>
-                            <th>Responsibilities</th>
-                            <th>Last Salary</th>
-                        </tr>
-                        ${f.workRows.map(w => `
-                            <tr>
-                                <td><strong>${w.org}</strong></td>
-                                <td>${w.role}</td>
-                                <td>${w.period}</td>
-                                <td>${w.resp}</td>
-                                <td>${w.sal}</td>
-                            </tr>
-                        `).join('')}
+                        <tr><th>Organisation</th><th>Designation</th><th>Period</th><th>Responsibilities</th><th>Last Salary</th></tr>
+                        ${f.workRows.map(w => `<tr><td><strong>${w.org}</strong></td><td>${w.role}</td><td>${w.period}</td><td>${w.resp}</td><td>${w.sal}</td></tr>`).join('')}
                     </table>
-
                     <table>
                         <tr><th colspan="3" style="font-size: 14px; background: #E2E8F0;">Compensation & Career Goals</th></tr>
                         <tr>
@@ -653,12 +686,8 @@
                             <td colspan="2"><strong>Time Required to Join:</strong> ${f.joiningTime}</td>
                             <td><strong>Willing to Travel Across India:</strong> Yes ✔</td>
                         </tr>
-                        <tr>
-                            <td colspan="3"><strong>Short & Long Term Goals:</strong><br>${f.goalsText}</td>
-                        </tr>
-                        <tr>
-                            <td colspan="3"><strong>References:</strong><br>${f.referencesText}</td>
-                        </tr>
+                        <tr><td colspan="3"><strong>Short & Long Term Goals:</strong><br>${f.goalsText}</td></tr>
+                        <tr><td colspan="3"><strong>References:</strong><br>${f.referencesText}</td></tr>
                     </table>
                 </div>
             `;
@@ -678,12 +707,10 @@
                             <div><strong>Location:</strong> ${c.location}</div>
                         </div>
                     </div>
-
                     <div style="margin-bottom: 16px;">
                         <h3 style="font-size: 13px; font-weight: 800; text-transform: uppercase; color: #1E3A8A; border-bottom: 1px solid #CBD5E1; padding-bottom: 4px; margin-bottom: 8px;">Professional Summary</h3>
                         <p style="font-size: 12.5px; line-height: 1.6; color: #1E293B;">${c.summary}</p>
                     </div>
-
                     <div style="margin-bottom: 16px;">
                         <h3 style="font-size: 13px; font-weight: 800; text-transform: uppercase; color: #1E3A8A; border-bottom: 1px solid #CBD5E1; padding-bottom: 4px; margin-bottom: 8px;">Work Experience</h3>
                         ${c.experience.map(e => `
@@ -696,7 +723,6 @@
                             </div>
                         `).join('')}
                     </div>
-
                     <div style="margin-bottom: 16px;">
                         <h3 style="font-size: 13px; font-weight: 800; text-transform: uppercase; color: #1E3A8A; border-bottom: 1px solid #CBD5E1; padding-bottom: 4px; margin-bottom: 8px;">Education & Qualifications</h3>
                         <table>
@@ -704,7 +730,6 @@
                             ${c.education.map(ed => `<tr><td><strong>${ed.degree}</strong></td><td>${ed.inst}</td><td>${ed.year}</td></tr>`).join('')}
                         </table>
                     </div>
-
                     <div style="margin-bottom: 16px;">
                         <h3 style="font-size: 13px; font-weight: 800; text-transform: uppercase; color: #1E3A8A; border-bottom: 1px solid #CBD5E1; padding-bottom: 4px; margin-bottom: 8px;">Skills, Tools & Achievements</h3>
                         <p style="font-size: 12px; margin-bottom: 6px;"><strong>Core Skills:</strong> ${c.skills.join(', ')}</p>
@@ -717,7 +742,6 @@
             `;
         }
 
-        // Pre-loaded 4 Candidates with Full-Page Document HTML & Repository File Paths
         const preloadedCandidates = [
             {
                 id: "cand-yogarajan-01",
@@ -903,286 +927,197 @@
                 family: [{ rel: "Details", name: "Available in Filled Form", detail: "View in Documents" }],
                 references: [{ name: "Available on Request", pos: "Aisan Auto Parts / PWDS / Motherson", phone: "+91 8056649810" }],
                 documents: []
+            },
+            {
+                id: "cand-sivasakthivel-05",
+                name: "SIVA SAKTHIVEL",
+                position: "Assistant Manager – Operations / Program Manager",
+                joining: "30 Days Notice",
+                tagline: "Operations, Program Management & CNC SME • 10+ Years Experience",
+                phone: "+91 7904062335",
+                email: "sivasakthivelrgp@gmail.com",
+                location: "12/23, Vinobaj Nagar, Hasthinapuram, Chrompet, Chennai - 600064",
+                formDate: "16-12-2026",
+                currentSalary: "₹72,992",
+                annualSalary: "₹8,75,904 / annum",
+                expectedSalary: "Negotiable",
+                salaryGrowth: "As per role & discussion",
+                expTotal: "3 Roles Listed (10+ Yrs)",
+                evaluation: createBlankEvaluation(),
+                summary: "Operations and CNC Subject Matter Expert with 10+ years of experience across manufacturing, automotive, and government skilling. Currently Assistant Manager - Operations at TATA STRIVE running centre operations end to end: batch tracking, trainer management, batch assessments, mobilisation, placement coordination, internship deployment, and government compliance (NSDC, DOTE). Builds data systems using Google Apps Script and serves on CNC trainer interview panels.",
+                achievements: [
+                    "Deployed 500+ interns in a single month under Tamil Nadu's 6-Month Mandatory Internship Program (100% DOTE compliance, 95% internship-to-job conversion)",
+                    "Built Google Apps Script master tracker & staff performance dashboard; reduced CNC machine idle time by 15% and improved machining accuracy by 22%",
+                    "Achieved 92% NSQF Level 4 CNC Operator certification and 88% placement within 45 days across 6 concurrent batches",
+                    "Achieved 95% TNSDC certification success rate at TVS Training & Services and boosted training delivery quality by 20% within 6 months"
+                ],
+                goals: [{ term: "Target Role", text: "Operations / Program Manager / Training Operations — leading multi-centre skill development, CNC training, and regional skilling programs." }],
+                experience: [
+                    { role: "Assistant Manager – Operations, Skill Development & Entrepreneurship", org: "TATA STRIVE, Chennai, Tamil Nadu", period: "02/2024 – Present", highlights: "Run centre operations end to end across multiple batches; manage trainers, coordinators & placement staff; maintain NSDC/DOTE compliance & MIS reports; built Google Apps Script master tracker & staff performance dashboard; deployed 500+ interns across 30+ industry partners; CNC SME (FANUC Turning/Milling) & interview panel member." },
+                    { role: "Technical Trainer & Curriculum Designer", org: "Sharadha Skill Academy, Coimbatore, Tamil Nadu", period: "05/2022 – 02/2024", highlights: "Delivered job-oriented training in SolidWorks, GD&T, 3D Printing (FDM/SLA) & Reverse Engineering to 400+ learners (80% placement); collaborated with 15+ companies on live projects (-40% onboarding time); led rural & women's skilling initiatives (women participation up from 8% to 30%)." },
+                    { role: "Senior Technical Trainer – CNC & Quality", org: "TVS Training & Services, Chennai, Tamil Nadu", period: "06/2016 – 05/2022", highlights: "Delivered CNC (Turning, Milling, VMC) and quality assurance training to 800+ shop-floor professionals; 95% TNSDC certification success rate; delivered Lean training (5S, Kaizen, OEE, TPM, +20% productivity); built Google Apps Script master tracker (+60% efficiency)." }
+                ],
+                skills: ["Centre Operations & Batch Tracking", "MIS Reporting & Placement / Mobilisation", "ADDIE, TNA, Kirkpatrick & Train-the-Trainer", "DOTE, NSDC, NAPS, PMKVY & TNSDC Compliance", "FANUC Turning & Milling, G & M Codes, Offsets", "5S, GD&T, HIRA, Kaizen, Lean, LOTO, OEE, PPE, SPC", "Candidate Interviewing & Structured Scoring"],
+                tools: ["Google Apps Script", "SolidWorks (CSWA & CSWP)", "AutoCAD (ACP)", "Creo", "3D Printing", "LMS & MS Office"],
+                education: [
+                    { degree: "B.Tech – Mechanical Engineering", inst: "Dr. M.G.R. Educational & Research Institute, Chennai", year: "12/2026 • 80%" },
+                    { degree: "Diploma – Automobile Engineering", inst: "MSPVL Polytechnic College, Tenkasi (DOTE)", year: "01/2013 – 05/2016 • 91%" },
+                    { degree: "12th (HSC) & 10th (SSLC)", inst: "Anna Boys Hr. Sec. School", year: "2013 (59%) • 2011 (79%)" }
+                ],
+                personal: [
+                    { label: "DOB / Age", val: "16-06-1995 (31 Yrs)" },
+                    { label: "Marital Status", val: "Married" },
+                    { label: "Blood Group", val: "B +" },
+                    { label: "Languages", val: "Tamil (Native), English" }
+                ],
+                family: [{ rel: "Father / Spouse", name: "Shanmugaya (65) • Muthumari (28)", detail: "2 Children" }],
+                references: [
+                    { name: "Singathevan", pos: "Centre Manager, TATA STRIVE Chrompet", phone: "7904274375" },
+                    { name: "Preethi K", pos: "Asst. Manager, TATA STRIVE Chrompet", phone: "9566107787" }
+                ],
+                documents: []
+            },
+            {
+                id: "cand-dhayalan-06",
+                name: "DHAYALAN N P",
+                position: "Training Officer (Precision Engg. & CNC)",
+                joining: "60 Days Notice",
+                tagline: "Production & Process Engineer • 9+ Years in Precision CNC Machining",
+                phone: "9710187724",
+                email: "Not Listed in Form",
+                location: "Hosur, Tamil Nadu (Permanent: Ambattur, Chennai)",
+                formDate: "18-12-2026",
+                currentSalary: "₹63,333",
+                annualSalary: "₹7,60,000 / annum (7.6 LPA)",
+                expectedSalary: "₹83,333+",
+                salaryGrowth: "10–12 LPA preferred • +10–20% (1 Yr)",
+                expTotal: "3 Roles Listed (9+ Yrs)",
+                evaluation: createBlankEvaluation(),
+                summary: "Production and Process Engineer with 9+ years of experience in precision CNC machining, turning and milling programming, Fanuc and Siemens controls, GD&T, and shop-floor team coordination. Currently leading 10 setters at Tata Electronics Pvt. Ltd. with strong focus on OEE, Kaizen, 5S, PFMEA, RCA, operator training, and process validation.",
+                achievements: [
+                    "9+ years of hands-on precision CNC machining, production, and process engineering experience",
+                    "Currently leading and coordinating a team of 10 CNC setters at Tata Electronics Pvt. Ltd.",
+                    "Experienced in Fanuc & Siemens controls, OEE, Kaizen, 5S, PFMEA, RCA, and process validation"
+                ],
+                goals: [{ term: "Target Role", text: "Training Officer (Precision Engineering & CNC) — driving productivity, quality, cost improvement, and team development." }],
+                experience: [
+                    { role: "Production Engineer", org: "Tata Electronics Pvt. Ltd.", period: "Jan 2024 – Present", highlights: "Production and process support; lead and coordinate 10 setters; production planning, operator training, quality support, Kaizen, and corrective actions. Last CTC: 7.6 LPA." },
+                    { role: "Production Engineer", org: "NHN Industries", period: "Dec 2019 – Jan 2024", highlights: "CNC setter and programmer; CNC turning and milling; program development and improvement; achieving production targets and quality standards." },
+                    { role: "Diploma Engineer Trainee", org: "Friends Metal Ltd.", period: "Jul 2017 – Dec 2019", highlights: "Production process support, machine operation understanding, and quality activities." }
+                ],
+                skills: ["CNC Turning & Milling Programming", "Fanuc & Siemens CNC Controls", "GD&T & Process Validation", "OEE, Kaizen, 5S, PFMEA & RCA", "Production Coordination & Operator Training", "Team Handling & Problem Solving"],
+                tools: ["Fanuc Controls", "Siemens Controls", "CNC Turning & Milling", "Quality & Process Tools"],
+                education: [
+                    { degree: "BCA – Computer Applications", inst: "Madras University", year: "2021–2024 • 82%" },
+                    { degree: "Diploma – Mechanical Engineering", inst: "Central Polytechnic College (Autonomous)", year: "2014–2017 • 80%" },
+                    { degree: "SSLC", inst: "Govt Hr Sec School (State Board)", year: "2014 • 87%" }
+                ],
+                personal: [
+                    { label: "DOB / Age", val: "12-07-1999 (27 Yrs)" },
+                    { label: "Marital Status", val: "Single" },
+                    { label: "Blood Group", val: "O +ve" },
+                    { label: "Languages", val: "Tamil, English" }
+                ],
+                family: [{ rel: "Details", name: "To be completed in form", detail: "View in Documents" }],
+                references: [{ name: "Pending in Form", pos: "Ambattur / Hosur", phone: "9710187724" }],
+                documents: []
+            },
+            {
+                id: "cand-arulthambi-07",
+                name: "ARULTHAMBI A",
+                position: "Technical Trainer (CAD/CAM/CNC)",
+                joining: "Immediate / As Discussed",
+                tagline: "CAD/CAM/CNC Specialist & Master Trainer • 26 Years Experience",
+                phone: "9361271802",
+                email: "aathambil@gmail.com",
+                location: "No. 47, Samath Bai Street, Jolarpet, Tirupattur (Dt), Tamil Nadu - 635851",
+                formDate: "15-12-2026",
+                currentSalary: "N/A",
+                annualSalary: "Not Listed in Resume",
+                expectedSalary: "Negotiable",
+                salaryGrowth: "As per role & discussion",
+                expTotal: "8 Roles Listed (26 Yrs)",
+                evaluation: createBlankEvaluation(),
+                summary: "Highly accomplished Technical Trainer and CAD/CAM/CNC specialist with 26 years of experience delivering comprehensive training programs and enhancing workforce capabilities in manufacturing environments. Trained 5,000+ participants (faculty, polytechnic staff, industry executives, and students), managed NSDC/CSR skill centres, and conducted overseas CAD/CAM/CNC programs across Malaysia, Egypt, Myanmar, and Bahrain.",
+                achievements: [
+                    "Trained 5,000+ trainees including faculty, polytechnic staff, industry executives (TVS Group, RANE, Delphi-TVS), and students",
+                    "Master Trainer Certified by CGSSC (2026) across CNC Programmer, CNC Operator Turning, VMC, and Draughtsman Mechanical",
+                    "Chief Expert / Expert at South Regional Skill Competition (Jan & May 2026, Bhubaneswar) & District Skill Competitions (2020, 2021)",
+                    "Delivered overseas CAD/CAM/CNC training programs in Malaysia, Egypt, Myanmar, and Bahrain (2006–2011)"
+                ],
+                goals: [{ term: "Target Role", text: "Senior Technical Trainer / Centre Head — driving CAD/CAM/CNC simulation, Mastercam programming, and industry-aligned skill ecosystems." }],
+                experience: [
+                    { role: "CAD/CAM/CNC Simulator & Machine Trainer", org: "Aditya Birla Skills Center, Kuppam, AP", period: "06/2026 – Present", highlights: "Deliver comprehensive training on CAD, CAM, HAAS CNC simulation packages; conduct hands-on CAD modeling and Mastercam programming sessions; instruct on Turning & Milling simulators; assess student proficiency and support placement readiness." },
+                    { role: "Sr. Trainer cum SDC I/c", org: "Hosur Industries Association – SDC, Hosur, TN", period: "07/2020 – 06/2026", highlights: "Spearheaded TNAs across member companies; developed CNC Operations curriculum; coordinated CSR skilling, TOTs (FANUC, SIEMENS, Mitsubishi), and training partners (Yuken, FESTO, Mitutoyo); managed calendars, budgets, assessments, and CNC maintenance." },
+                    { role: "Centre Manager", org: "Brilliant Industrial Training Academy, Hosur, TN", period: "05/2019 – 06/2020", highlights: "Managed annual training calendar, NSDC online portal records, weekly management reports, campus facility management, mobilization, retention, and placements." },
+                    { role: "Centre Head", org: "Premier Centre for Competency Training (PCFCT), Walaja, TN", period: "05/2015 – 03/2019", highlights: "Managed NSDC portal, assessment agency scheduling, TNSRLM Job Melas, District Employment Office outreach, employer tie-ups, and student placement counselling." },
+                    { role: "Manager (Training & Development)", org: "MCCI Skill Development Centre, Tiruvallur, TN", period: "07/2013 – 05/2015", highlights: "Headed administration & training, bilingual (Tamil/English) courseware, CSR projects, and joint govt programs (INDSETI, THADCO)." },
+                    { role: "Sr. Manager (Training)", org: "MTAB Engineers Pvt. Ltd., Chennai, TN", period: "05/2002 – 07/2013", highlights: "TNI, training calendars, skill matrices, ISO records, corporate training (5S, Safety, TPM, Kaizen), IMTEX/AIEMA exhibitions, and Fanuc/Siemens e-learning courseware." }
+                ],
+                skills: ["CAD/CAM & CNC Turning/Milling Programming", "HAAS, FANUC, SIEMENS, Mitsubishi & Heidenhain", "Robotic, Pneumatics & Hydraulics Simulation", "Additive Manufacturing (3D Printing / Z-Corp)", "5S, Industrial Safety, TPM & Kaizen", "NSDC Portal, CSR Skilling & TOT Delivery"],
+                tools: ["AutoCAD", "SolidWorks", "CATIA", "PRO-E", "Mastercam 2027", "EspritCAM", "EdgeCAM", "AlphaCAM", "SinuTrain", "Automation Studio", "FluidSIM P", "MIMICS / Magics"],
+                education: [
+                    { degree: "Post Diploma in CAD/CAM", inst: "Central Tool Room & Training Centre, Bhubaneswar, Odisha", year: "2001" },
+                    { degree: "Master Degree in Production Engineering", inst: "Bharathiar University, Coimbatore, TN", year: "1999" },
+                    { degree: "Bachelor Degree in Mechanical Engineering", inst: "Bharathidasan University, Tiruchirappalli, TN", year: "1995" }
+                ],
+                personal: [
+                    { label: "DOB / Gender", val: "12.06.1974 • Male" },
+                    { label: "Passport Valid", val: "Up to 15 Sep 2034" },
+                    { label: "Alt Email", val: "arulthambi123@rediffmail.com" },
+                    { label: "Languages", val: "Tamil, English, Telugu*, Hindi*" }
+                ],
+                family: [{ rel: "Details", name: "Not Listed in CV", detail: "Inspect Resume" }],
+                references: [{ name: "Available on Request", pos: "Aditya Birla / HIA / MTAB", phone: "9361271802" }],
+                documents: []
             }
         ];
 
-        // Attach Full-Page HTML Documents (4 Resumes + 4 Official Application Forms)
+        // Attach Documents for all 7 candidates
         preloadedCandidates[0].documents = [
-            {
-                fileName: "1_YOGARAJAN_Resume_2.pdf",
-                docType: "Resume (PDF)",
-                showOnMainCard: true,
-                uploadedAt: "16-12-2026 03:30 PM",
-                repoPath: "./1_YOGARAJAN_Resume_2.pdf",
-                fullHtml: buildOfficialResumeSheetHtml(preloadedCandidates[0])
-            },
-            {
-                fileName: "1_YOGARAJAN B _filled form_2.docx",
-                docType: "Filled Application Form (DOCX)",
-                showOnMainCard: false,
-                uploadedAt: "16-12-2026 03:49 PM",
-                repoPath: "./1_YOGARAJAN B _filled form_2.docx",
-                fullHtml: buildOfficialApplicationFormHtml({
-                    positionApplied: "Training Officer",
-                    formDate: "10-12-2026",
-                    fullName: "Mr. Yogarajan B",
-                    presentAddress: "382, Thattanguttai Village, Melmuttukur Post, Gudiyatham Tk, Vellore – 635806",
-                    permanentAddress: "382, Thattanguttai Village, Melmuttukur Post, Gudiyatham Tk, Vellore – 635806",
-                    mobile: "8946017084",
-                    email: "yogarajanbaskar@gmail.com",
-                    dob: "05-01-2000",
-                    age: "26",
-                    placeOfBirth: "Gudiyatham (GH)",
-                    state: "Tamil Nadu",
-                    religion: "Hindu",
-                    caste: "Vanniyar",
-                    category: "MBC(V)",
-                    maritalStatus: "Single",
-                    uan: "101597955382",
-                    pan: "AZWPY1490P",
-                    smoke: "No",
-                    height: "173 cm",
-                    weight: "76 kg",
-                    bloodGroup: "B+Ve",
-                    idMarks: "1. A Birthmark (Mole) on the Right Shoulder.<br>2. A Scar Mark on the Left Middle Finger.",
-                    medical: "No major surgery, recent illness or chronic disease.",
-                    languages: "Tamil (Mother Tongue — Speak, Read, Write), English (Speak, Read, Write), Hindi (Speak)",
-                    familyRows: [
-                        { rel: "Father", name: "Baskar M", age: "63", qual: "5th", occ: "Mason (₹1L)" },
-                        { rel: "Mother", name: "Geetha B", age: "51", qual: "10th", occ: "Housewife" },
-                        { rel: "Sister", name: "Yamuna B", age: "31", qual: "B.E (ECE)", occ: "Married" },
-                        { rel: "Sister", name: "Kaviya B", age: "16", qual: "B.Sc (CS)", occ: "Studying" }
-                    ],
-                    eduRows: [
-                        { exam: "SSLC", inst: "National Higher Sec School", board: "State Board", year: "03-2015", marks: "70%" },
-                        { exam: "Diploma", inst: "NTTF – Vellore (Tool & Die Making)", board: "NTTF", year: "06-2017 to 06-2020", marks: "CGPA: 7.23" },
-                        { exam: "Diploma", inst: "CADD Centre, Gudiyatham (Product Design)", board: "CADD", year: "11-2021 to 02-2022", marks: "Completed" }
-                    ],
-                    workRows: [
-                        { org: "Nettur Technical Training Foundation (NTTF)", role: "Training Officer", period: "05-2025 – 12-2026", resp: "Delivered theory, practical & workshop training; mentored diploma & TN-TWD trainees; conducted CUMI & DOTE projects; guided CCQCC quality teams.", sal: "₹29,054 / mo" }
-                    ],
-                    presentPackage: "₹29,054 / month (₹3,78,784 / annum)",
-                    expectedPresent: "₹42,000 p.m.",
-                    expectedFuture: "₹63,000 p.m. (1 Yr) | ₹1,00,000 p.m. (5 Yrs)",
-                    joiningTime: "Ready to Join",
-                    goalsText: "1 Year: Strengthen engineering design & technical training expertise.<br>5 Years: Progress into a senior/technical role with greater responsibility.<br>10 Years: Develop into a leadership role in engineering, design, manufacturing & training operations.",
-                    referencesText: "1. Mr. Gopalakrishnan S — Manager, NTTF Vellore (9940303612)<br>2. Mr. Chezian — Manager, Extreme Coatings Chennai (9843796118)<br>3. Ms. Pavithra — Training Officer, NTTF Vellore (9384389056)"
-                })
-            }
+            { fileName: "1_YOGARAJAN_Resume_2.pdf", docType: "Resume (PDF)", showOnMainCard: true, uploadedAt: "16-12-2026 03:30 PM", repoPath: "./1_YOGARAJAN_Resume_2.pdf", fullHtml: buildOfficialResumeSheetHtml(preloadedCandidates[0]) },
+            { fileName: "1_YOGARAJAN B _filled form_2.docx", docType: "Filled Application Form (DOCX)", showOnMainCard: false, uploadedAt: "16-12-2026 03:49 PM", repoPath: "./1_YOGARAJAN B _filled form_2.docx", fullHtml: buildOfficialApplicationFormHtml({ positionApplied: "Training Officer", formDate: "10-12-2026", fullName: "Mr. Yogarajan B", presentAddress: "382, Thattanguttai Village, Melmuttukur Post, Gudiyatham Tk, Vellore – 635806", permanentAddress: "382, Thattanguttai Village, Melmuttukur Post, Gudiyatham Tk, Vellore – 635806", mobile: "8946017084", email: "yogarajanbaskar@gmail.com", dob: "05-01-2000", age: "26", placeOfBirth: "Gudiyatham (GH)", state: "Tamil Nadu", religion: "Hindu", caste: "Vanniyar", category: "MBC(V)", maritalStatus: "Single", uan: "101597955382", pan: "AZWPY1490P", smoke: "No", height: "173 cm", weight: "76 kg", bloodGroup: "B+Ve", idMarks: "1. A Birthmark (Mole) on the Right Shoulder.<br>2. A Scar Mark on the Left Middle Finger.", medical: "No major surgery, recent illness or chronic disease.", languages: "Tamil (Speak/Read/Write), English (Speak/Read/Write), Hindi (Speak)", familyRows: [{ rel: "Father", name: "Baskar M", age: "63", qual: "5th", occ: "Mason (₹1L)" }, { rel: "Mother", name: "Geetha B", age: "51", qual: "10th", occ: "Housewife" }, { rel: "Sister", name: "Yamuna B", age: "31", qual: "B.E (ECE)", occ: "Married" }, { rel: "Sister", name: "Kaviya B", age: "16", qual: "B.Sc (CS)", occ: "Studying" }], eduRows: [{ exam: "SSLC", inst: "National Higher Sec School", board: "State Board", year: "03-2015", marks: "70%" }, { exam: "Diploma", inst: "NTTF – Vellore (Tool & Die Making)", board: "NTTF", year: "06-2017 to 06-2020", marks: "CGPA: 7.23" }, { exam: "Diploma", inst: "CADD Centre, Gudiyatham (Product Design)", board: "CADD", year: "11-2021 to 02-2022", marks: "Completed" }], workRows: [{ org: "NTTF", role: "Training Officer", period: "05-2025 – 12-2026", resp: "Theory, practical & workshop training; CUMI & DOTE projects; CCQCC teams.", sal: "₹29,054 / mo" }], presentPackage: "₹29,054 / mo (₹3,78,784 / annum)", expectedPresent: "₹42,000 p.m.", expectedFuture: "₹63,000 p.m. (1 Yr) | ₹1,00,000 p.m. (5 Yrs)", joiningTime: "Ready to Join", goalsText: "1 Yr: Strengthen engineering design & training | 5 Yrs: Senior technical role | 10 Yrs: Leadership role.", referencesText: "1. Mr. Gopalakrishnan S — NTTF Vellore (9940303612)<br>2. Mr. Chezian — Extreme Coatings (9843796118)<br>3. Ms. Pavithra — NTTF Vellore (9384389056)" }) }
         ];
 
         preloadedCandidates[1].documents = [
-            {
-                fileName: "2_Gopala Krishnan Resume.pdf",
-                docType: "Resume (PDF)",
-                showOnMainCard: true,
-                uploadedAt: "16-12-2026 03:30 PM",
-                repoPath: "./2_Gopala Krishnan Resume.pdf",
-                fullHtml: buildOfficialResumeSheetHtml(preloadedCandidates[1])
-            },
-            {
-                fileName: "2_Gopala krishnan -filled Form.pdf",
-                docType: "Filled Application Form (PDF)",
-                showOnMainCard: false,
-                uploadedAt: "16-12-2026 03:49 PM",
-                repoPath: "./2_Gopala krishnan -filled Form.pdf",
-                fullHtml: buildOfficialApplicationFormHtml({
-                    positionApplied: "STO",
-                    formDate: "10/12/2026",
-                    fullName: "Mr. Gopala Krishnan S",
-                    presentAddress: "No. 4, Uthiran Street, Kambarajapuram, Thiruvalam Post - 632515, Vellore District",
-                    permanentAddress: "No. 4, Uthiran Street, Kambarajapuram, Thiruvalam Post - 632515, Vellore District",
-                    mobile: "9940303612",
-                    email: "rathnagopala@gmail.com",
-                    dob: "22/03/1983",
-                    age: "43",
-                    placeOfBirth: "Thiruvalam",
-                    state: "Tamil Nadu",
-                    religion: "Hindu",
-                    caste: "Vanniyar",
-                    category: "MBC",
-                    maritalStatus: "Married",
-                    uan: "102162643638",
-                    pan: "AQVP71512",
-                    smoke: "No",
-                    height: "175 cm",
-                    weight: "76 kg",
-                    bloodGroup: "A+ve",
-                    idMarks: "1. A Mole on Upper Lip.<br>2. A Scar on Right Elbow.",
-                    medical: "NIL",
-                    languages: "Tamil (Mother Tongue — Speak, Read, Write), English (Speak, Read, Write)",
-                    familyRows: [
-                        { rel: "Father", name: "M. Sekar (Late)", age: "-", qual: "-", occ: "-" },
-                        { rel: "Mother", name: "S. Neelavathi", age: "63", qual: "-", occ: "-" },
-                        { rel: "Spouse", name: "R. Rathnamala", age: "39", qual: "B.Ed", occ: "Teacher" },
-                        { rel: "Sister / Brothers", name: "Ammu (41), M.S. Jaikumar (39), M.S. Perumal (36)", age: "41 / 39 / 36", qual: "D.Ted / DECE / DME", occ: "Housewife / Pvt / Business" },
-                        { rel: "Children", name: "G.K. Phanshika (8), G.K. Guru Sabari (6)", age: "8 / 6", qual: "Schooling", occ: "-" }
-                    ],
-                    eduRows: [
-                        { exam: "10th", inst: "Govt HSS, Thiruvalam", board: "State Board", year: "Mar 1999", marks: "86%" },
-                        { exam: "12th", inst: "SRK BHEL HSS, Ranipet", board: "State Board", year: "Mar 2001", marks: "65.4%" },
-                        { exam: "CTPM (Press Tool)", inst: "NTTF, Vellore", board: "NTTF", year: "July 2003", marks: "63%" },
-                        { exam: "DME (Mechanical)", inst: "IME, Mumbai", board: "IME", year: "Dec 2015", marks: "51%" }
-                    ],
-                    workRows: [
-                        { org: "NTTF – VTC", role: "Assistant Manager", period: "01/2025 – Present", resp: "Course Incharge / Project & Workshop Operations", sal: "₹49,280 / mo" },
-                        { org: "Tecnisia CNC", role: "Trainer", period: "2015 – 01/2025", resp: "Trainer – CNC Programming & Operations", sal: "₹29,850 / mo" },
-                        { org: "Wheels India Ltd", role: "Assistant Engineer", period: "01/2005 – 08/2015", resp: "Tool Room & CNC Operations", sal: "₹40,000 / mo" },
-                        { org: "Texmo Industries", role: "Tool Maker", period: "03/2004 – 11/2004", resp: "Press Tool Assembly", sal: "₹4,000 / mo" }
-                    ],
-                    presentPackage: "₹49,280 / month (₹6,42,816 / annum)",
-                    expectedPresent: "₹60,000 p.m.",
-                    expectedFuture: "₹64,000 p.m. (1 Yr) | ₹80,000 p.m. (5 Yrs)",
-                    joiningTime: "2 Months",
-                    goalsText: "1 Year: Understand the organization's work culture and contribute effectively.<br>5 Years: Take on greater responsibilities and lead team activities.<br>10 Years: Achieve a responsible leadership position and become an expert in my field.",
-                    referencesText: "1. Mr. Vyshnav — Assistant, GTTI Coimbatore (9495555977)<br>2. Mr. Anand — Industrial Head, Trichy (97512622)<br>3. Mr. Manikandan — Staffing Account Manager, Tata Technologies Pune (9043672733)"
-                })
-            }
+            { fileName: "2_Gopala Krishnan Resume.pdf", docType: "Resume (PDF)", showOnMainCard: true, uploadedAt: "16-12-2026 03:30 PM", repoPath: "./2_Gopala Krishnan Resume.pdf", fullHtml: buildOfficialResumeSheetHtml(preloadedCandidates[1]) },
+            { fileName: "2_Gopala krishnan -filled Form.pdf", docType: "Filled Application Form (PDF)", showOnMainCard: false, uploadedAt: "16-12-2026 03:49 PM", repoPath: "./2_Gopala krishnan -filled Form.pdf", fullHtml: buildOfficialApplicationFormHtml({ positionApplied: "STO", formDate: "10/12/2026", fullName: "Mr. Gopala Krishnan S", presentAddress: "No. 4, Uthiran Street, Kambarajapuram, Thiruvalam Post - 632515, Vellore District", permanentAddress: "No. 4, Uthiran Street, Kambarajapuram, Thiruvalam Post - 632515, Vellore District", mobile: "9940303612", email: "rathnagopala@gmail.com", dob: "22/03/1983", age: "43", placeOfBirth: "Thiruvalam", state: "Tamil Nadu", religion: "Hindu", caste: "Vanniyar", category: "MBC", maritalStatus: "Married", uan: "102162643638", pan: "AQVP71512", smoke: "No", height: "175 cm", weight: "76 kg", bloodGroup: "A+ve", idMarks: "1. A Mole on Upper Lip.<br>2. A Scar on Right Elbow.", medical: "NIL", languages: "Tamil (Speak/Read/Write), English (Speak/Read/Write)", familyRows: [{ rel: "Father", name: "M. Sekar (Late)", age: "-", qual: "-", occ: "-" }, { rel: "Mother", name: "S. Neelavathi", age: "63", qual: "-", occ: "-" }, { rel: "Spouse", name: "R. Rathnamala", age: "39", qual: "B.Ed", occ: "Teacher" }, { rel: "Children", name: "G.K. Phanshika (8), G.K. Guru Sabari (6)", age: "8 / 6", qual: "Schooling", occ: "-" }], eduRows: [{ exam: "10th", inst: "Govt HSS, Thiruvalam", board: "State Board", year: "Mar 1999", marks: "86%" }, { exam: "12th", inst: "SRK BHEL HSS, Ranipet", board: "State Board", year: "Mar 2001", marks: "65.4%" }, { exam: "CTPM (Press Tool)", inst: "NTTF, Vellore", board: "NTTF", year: "July 2003", marks: "63%" }, { exam: "DME (Mechanical)", inst: "IME, Mumbai", board: "IME", year: "Dec 2015", marks: "51%" }], workRows: [{ org: "NTTF – VTC", role: "Assistant Manager", period: "01/2025 – Present", resp: "Course Incharge / Project & Workshop Operations", sal: "₹49,280 / mo" }, { org: "Tecnisia CNC", role: "Trainer", period: "2015 – 01/2025", resp: "CNC Programming & Operations", sal: "₹29,850 / mo" }, { org: "Wheels India Ltd", role: "Assistant Engineer", period: "01/2005 – 08/2015", resp: "Tool Room & CNC Operations", sal: "₹40,000 / mo" }], presentPackage: "₹49,280 / mo (₹6,42,816 / annum)", expectedPresent: "₹60,000 p.m.", expectedFuture: "₹64,000 p.m. (1 Yr) | ₹80,000 p.m. (5 Yrs)", joiningTime: "2 Months", goalsText: "1 Yr: Contribute effectively | 5 Yrs: Lead team activities | 10 Yrs: Leadership position.", referencesText: "1. Mr. Vyshnav (GTTI Coimbatore - 9495555977)<br>2. Mr. Anand (Trichy - 97512622)<br>3. Mr. Manikandan (Tata Technologies - 9043672733)" }) }
         ];
 
         preloadedCandidates[2].documents = [
-            {
-                fileName: "3_MANIKANDAN.P_Resume.docx",
-                docType: "Resume (DOCX)",
-                showOnMainCard: true,
-                uploadedAt: "16-12-2026 03:30 PM",
-                repoPath: "./3_MANIKANDAN.P_Resume.docx",
-                fullHtml: buildOfficialResumeSheetHtml(preloadedCandidates[2])
-            },
-            {
-                fileName: "3_MANIKANDAN P _filled Form.pdf",
-                docType: "Filled Application Form (PDF)",
-                showOnMainCard: false,
-                uploadedAt: "16-12-2026 03:49 PM",
-                repoPath: "./3_MANIKANDAN P _filled Form.pdf",
-                fullHtml: buildOfficialApplicationFormHtml({
-                    positionApplied: "Training Officer",
-                    formDate: "10.12.2026",
-                    fullName: "P. Manikandan",
-                    presentAddress: "No 7/239 Nagathamman Koil Street, Bharathiyar Nagar, 61 Nandhampakkam Post, Kundrathur, Chennai - 600069",
-                    permanentAddress: "No 7/239 Nagathamman Koil Street, Bharathiyar Nagar, 61 Nandhampakkam Post, Kundrathur, Chennai - 600069",
-                    mobile: "9962647647",
-                    email: "mani87cpt@gmail.com",
-                    dob: "07-05-1987",
-                    age: "39 yrs 7 mos",
-                    placeOfBirth: "Chennai",
-                    state: "Tamil Nadu",
-                    religion: "Hindu",
-                    caste: "SC",
-                    category: "Adi-Dravidar",
-                    maritalStatus: "Married",
-                    uan: "Not Listed",
-                    pan: "AYPPM2475C",
-                    smoke: "No",
-                    height: "170 cm",
-                    weight: "98 kg",
-                    bloodGroup: "B +ve",
-                    idMarks: "1. One mole on right side of stomach.<br>2. One mole on left side leg.",
-                    medical: "No",
-                    languages: "Tamil (Mother Tongue — Speak, Read, Write), English (Speak, Read, Write)",
-                    familyRows: [
-                        { rel: "Father", name: "G. Palani (Late)", age: "-", qual: "-", occ: "-" },
-                        { rel: "Mother", name: "P. Chitra", age: "62", qual: "-", occ: "-" },
-                        { rel: "Spouse", name: "I. Brindha", age: "30", qual: "Diploma", occ: "Private" },
-                        { rel: "Brother / Sister", name: "P. Srinivasan (42), P. Leenavathy (45)", age: "42 / 45", qual: "B.Com / M.A", occ: "Private" },
-                        { rel: "Children", name: "M.B. Yoshnitha (9), M.B. Hasvhvitha (6)", age: "9 / 6", qual: "4th / 1st Std", occ: "Schooling" }
-                    ],
-                    eduRows: [
-                        { exam: "M.E (CAD/CAM)", inst: "Arignar Anna Institute of Science & Technology, Sriperumbudur", board: "Anna University", year: "Pursuing", marks: "Doing" },
-                        { exam: "B.E (Mechanical)", inst: "Loyola Institute of Technology", board: "Anna University", year: "June 2010 – June 2013", marks: "68%" },
-                        { exam: "DME (Mechanical)", inst: "Central Polytechnic College, Tharamani", board: "DOTE", year: "June 2005 – June 2008", marks: "71%" },
-                        { exam: "H.Sc", inst: "St. Thomas Higher Secondary School, Butt Road", board: "State Board", year: "June 2003 – June 2005", marks: "72%" },
-                        { exam: "SSLC", inst: "R.C.M. High School, Butt Road", board: "State Board", year: "2002–2003", marks: "88.4%" }
-                    ],
-                    workRows: [
-                        { org: "AMK Technological Polytechnic College", role: "Senior Lecturer", period: "June 2019 – Present", resp: "Conducting theory and practical classes, guiding students, maintaining workshop equipment, preparing lesson plans, assessing performance.", sal: "₹30,000 / mo" },
-                        { org: "T.S. Srinivasan Centre for Polytechnic College", role: "Lecturer", period: "June 2015 – April 2018", resp: "Mechanical Engineering lectures & Fluid Power Lab management.", sal: "-" },
-                        { org: "Govt Polytechnic College", role: "Lecturer", period: "June 2014 – March 2015", resp: "Engineering Graphics & AutoCAD workshop sessions.", sal: "-" }
-                    ],
-                    presentPackage: "₹30,000 / month",
-                    expectedPresent: "₹35,000 p.m.",
-                    expectedFuture: "₹50,000 p.m. (1 Yr) | ₹1.5 Lakhs p.m. (5 Yrs)",
-                    joiningTime: "30 days' notice period after selection",
-                    goalsText: "1 Year: Join a reputed institution as a Mechanical Lecturer and develop effective teaching skills.<br>5 Years: Guide students in innovative projects and contribute to academic development.<br>10 Years: Mentor students, lead innovative projects, and contribute to overall institutional growth.",
-                    referencesText: "Academic & DOTE References available on request (Contact: 9962647647)"
-                })
-            }
+            { fileName: "3_MANIKANDAN.P_Resume.docx", docType: "Resume (DOCX)", showOnMainCard: true, uploadedAt: "16-12-2026 03:30 PM", repoPath: "./3_MANIKANDAN.P_Resume.docx", fullHtml: buildOfficialResumeSheetHtml(preloadedCandidates[2]) },
+            { fileName: "3_MANIKANDAN P _filled Form.pdf", docType: "Filled Application Form (PDF)", showOnMainCard: false, uploadedAt: "16-12-2026 03:49 PM", repoPath: "./3_MANIKANDAN P _filled Form.pdf", fullHtml: buildOfficialApplicationFormHtml({ positionApplied: "Training Officer", formDate: "10.12.2026", fullName: "P. Manikandan", presentAddress: "No 7/239 Nagathamman Koil Street, Bharathiyar Nagar, Kundrathur, Chennai - 600069", permanentAddress: "No 7/239 Nagathamman Koil Street, Bharathiyar Nagar, Kundrathur, Chennai - 600069", mobile: "9962647647", email: "mani87cpt@gmail.com", dob: "07-05-1987", age: "39 yrs 7 mos", placeOfBirth: "Chennai", state: "Tamil Nadu", religion: "Hindu", caste: "SC", category: "Adi-Dravidar", maritalStatus: "Married", uan: "Not Listed", pan: "AYPPM2475C", smoke: "No", height: "170 cm", weight: "98 kg", bloodGroup: "B +ve", idMarks: "1. One mole on right side of stomach.<br>2. One mole on left side leg.", medical: "No", languages: "Tamil (Speak/Read/Write), English (Speak/Read/Write)", familyRows: [{ rel: "Father", name: "G. Palani (Late)", age: "-", qual: "-", occ: "-" }, { rel: "Mother", name: "P. Chitra", age: "62", qual: "-", occ: "-" }, { rel: "Spouse", name: "I. Brindha", age: "30", qual: "Diploma", occ: "Private" }, { rel: "Children", name: "M.B. Yoshnitha (9), M.B. Hasvhvitha (6)", age: "9 / 6", qual: "4th / 1st Std", occ: "Schooling" }], eduRows: [{ exam: "M.E (CAD/CAM)", inst: "Arignar Anna Institute of Science & Technology", board: "Anna University", year: "Pursuing", marks: "Doing" }, { exam: "B.E (Mechanical)", inst: "Loyola Institute of Technology", board: "Anna University", year: "2010–2013", marks: "68%" }, { exam: "DME (Mechanical)", inst: "Central Polytechnic College, Tharamani", board: "DOTE", year: "2005–2008", marks: "71%" }], workRows: [{ org: "AMK Technological Polytechnic College", role: "Senior Lecturer", period: "June 2019 – Present", resp: "Theory & practical classes; workshop equipment maintenance.", sal: "₹30,000 / mo" }], presentPackage: "₹30,000 / mo", expectedPresent: "₹35,000 p.m.", expectedFuture: "₹50,000 p.m. (1 Yr) | ₹1.5 Lakhs p.m. (5 Yrs)", joiningTime: "30 days notice", goalsText: "1 Yr: Effective teaching | 5 Yrs: Guide innovative projects | 10 Yrs: Institutional leadership.", referencesText: "Academic & DOTE References available on request (9962647647)" }) }
         ];
 
         preloadedCandidates[3].documents = [
-            {
-                fileName: "4_Rajeshkumar Resume_3.PDF",
-                docType: "Resume (PDF)",
-                showOnMainCard: true,
-                uploadedAt: "16-12-2026 03:30 PM",
-                repoPath: "./4_Rajeshkumar Resume_3.PDF",
-                fullHtml: buildOfficialResumeSheetHtml(preloadedCandidates[3])
-            },
-            {
-                fileName: "4_RajeshKumar_FilledForm.pdf",
-                docType: "Filled Application Form (PDF)",
-                showOnMainCard: false,
-                uploadedAt: "16-12-2026 03:49 PM",
-                repoPath: "./4_RajeshKumar_FilledForm.pdf",
-                fullHtml: buildOfficialApplicationFormHtml({
-                    positionApplied: "Engineer",
-                    formDate: "15/12/2026",
-                    fullName: "Rajesh K",
-                    presentAddress: "No 57 Main Road, Thookanampakkam, Cuddalore, Tamil Nadu - 607402",
-                    permanentAddress: "No 57 Main Road, Thookanampakkam, Cuddalore, Tamil Nadu - 607402",
-                    mobile: "8056649810",
-                    email: "rajeshkumar.rajesh1517@gmail.com",
-                    dob: "05/10/1999",
-                    age: "27",
-                    placeOfBirth: "Pondicherry",
-                    state: "Pondicherry",
-                    religion: "Hindu",
-                    caste: "Vanniyar",
-                    category: "MBC",
-                    maritalStatus: "Married",
-                    uan: "101331046457",
-                    pan: "EC2P78160",
-                    smoke: "No",
-                    height: "165 cm",
-                    weight: "55 kg",
-                    bloodGroup: "A+ve",
-                    idMarks: "1. Patch mark on left jaw.<br>2. Patch mark on left eye.",
-                    medical: "NIL",
-                    languages: "Tamil (Mother Tongue — Speak, Read, Write), English (Speak, Read, Write)",
-                    familyRows: [
-                        { rel: "Father", name: "Kumar S", age: "58", qual: "B.Sc Maths", occ: "Farmer" },
-                        { rel: "Mother", name: "Radha K", age: "52", qual: "-", occ: "Housewife" },
-                        { rel: "Spouse", name: "Nivetha", age: "27", qual: "B.E ECE", occ: "-" },
-                        { rel: "Brother", name: "M. Narendiran", age: "32", qual: "B.E Mech", occ: "TCS Employee (8 Lakhs)" }
-                    ],
-                    eduRows: [
-                        { exam: "SSLC", inst: "Balaji Hr Sec School, Pondicherry", board: "State Board", year: "2000–2015", marks: "86%" },
-                        { exam: "Diploma in Tool & Die Engineering", inst: "Gedee Tech Training Institute (GTTI), Coimbatore", board: "GTTI", year: "2015–2018", marks: "70%" },
-                        { exam: "B.E Mechanical Engineering", inst: "Vels University, Chennai", board: "University", year: "2022–2026", marks: "72%" }
-                    ],
-                    workRows: [
-                        { org: "Aisan Industry India Pvt Ltd, Sri City, AP", role: "Engineer", period: "2023 – Till Date", resp: "Lead and train team members for industrial efficiency; tool life & MTBR/MTBF monitoring.", sal: "₹26,000 / mo" },
-                        { org: "PWDS Extrusion, Coimbatore", role: "Junior Engineer", period: "2021 – 2023", resp: "Team member of Mold Maintenance & Extrusion Die troubleshooting.", sal: "₹20,000 / mo" },
-                        { org: "Motherson Automotive Tech & Engineering", role: "Trainee", period: "2018 – 2020", resp: "Training of Manufacturing & Mold Maintenance.", sal: "₹18,000 / mo" }
-                    ],
-                    presentPackage: "₹28,674 / month (₹4,04,718 / annum)",
-                    expectedPresent: "₹35,000 p.m.",
-                    expectedFuture: "₹45,000 p.m. (After 1 Year)",
-                    joiningTime: "30 Days",
-                    goalsText: "1 Year: Improve technical and leadership goals.<br>5 Years: Become a team leader and manage activities.<br>10 Years: Become a Manager and lead the team.",
-                    referencesText: "References available on request (Contact: 8056649810)"
-                })
-            }
+            { fileName: "4_Rajeshkumar Resume_3.PDF", docType: "Resume (PDF)", showOnMainCard: true, uploadedAt: "16-12-2026 03:30 PM", repoPath: "./4_Rajeshkumar Resume_3.PDF", fullHtml: buildOfficialResumeSheetHtml(preloadedCandidates[3]) },
+            { fileName: "4_RajeshKumar_FilledForm.pdf", docType: "Filled Application Form (PDF)", showOnMainCard: false, uploadedAt: "16-12-2026 03:49 PM", repoPath: "./4_RajeshKumar_FilledForm.pdf", fullHtml: buildOfficialApplicationFormHtml({ positionApplied: "Engineer", formDate: "15/12/2026", fullName: "Rajesh K", presentAddress: "No 57 Main Road, Thookanampakkam, Cuddalore, Tamil Nadu - 607402", permanentAddress: "No 57 Main Road, Thookanampakkam, Cuddalore, Tamil Nadu - 607402", mobile: "8056649810", email: "rajeshkumar.rajesh1517@gmail.com", dob: "05/10/1999", age: "27", placeOfBirth: "Pondicherry", state: "Pondicherry", religion: "Hindu", caste: "Vanniyar", category: "MBC", maritalStatus: "Married", uan: "101331046457", pan: "EC2P78160", smoke: "No", height: "165 cm", weight: "55 kg", bloodGroup: "A+ve", idMarks: "1. Patch mark on left jaw.<br>2. Patch mark on left eye.", medical: "NIL", languages: "Tamil (Speak/Read/Write), English (Speak/Read/Write)", familyRows: [{ rel: "Father", name: "Kumar S", age: "58", qual: "B.Sc Maths", occ: "Farmer" }, { rel: "Mother", name: "Radha K", age: "52", qual: "-", occ: "Housewife" }, { rel: "Spouse", name: "Nivetha", age: "27", qual: "B.E ECE", occ: "-" }, { rel: "Brother", name: "M. Narendiran", age: "32", qual: "B.E Mech", occ: "TCS Employee (8L)" }], eduRows: [{ exam: "SSLC", inst: "Balaji Hr Sec School, Pondicherry", board: "State Board", year: "2000–2015", marks: "86%" }, { exam: "Diploma (Tool & Die)", inst: "Gedee Tech Training Institute (GTTI)", board: "GTTI", year: "2015–2018", marks: "70%" }, { exam: "B.E Mechanical", inst: "Vels University, Chennai", board: "University", year: "2022–2026", marks: "72%" }], workRows: [{ org: "Aisan Industry India Pvt Ltd, Sri City", role: "Engineer", period: "2023 – Till Date", resp: "Tool life & MTBR/MTBF monitoring.", sal: "₹26,000 / mo" }, { org: "PWDS Extrusion, Coimbatore", role: "Junior Engineer", period: "2021 – 2023", resp: "Mold maintenance & extrusion dies.", sal: "₹20,000 / mo" }], presentPackage: "₹28,674 / mo (₹4,04,718 / annum)", expectedPresent: "₹35,000 p.m.", expectedFuture: "₹45,000 p.m. (1 Yr)", joiningTime: "30 Days", goalsText: "1 Yr: Technical growth | 5 Yrs: Team leader | 10 Yrs: Manager.", referencesText: "Available on request (8056649810)" }) }
         ];
 
-        // Version-stamped storage so new updates load immediately without stale cache issues
-        const STORAGE_VERSION = "v4_fullpage";
+        preloadedCandidates[4].documents = [
+            { fileName: "SIVA CV.pdf", docType: "Resume (PDF)", showOnMainCard: true, uploadedAt: "21-12-2026", repoPath: "./SIVA CV.pdf", fullHtml: buildOfficialResumeSheetHtml(preloadedCandidates[4]) },
+            { fileName: "Application_Form_Siva_Sakthivel.pdf", docType: "Filled Application Form (PDF)", showOnMainCard: false, uploadedAt: "21-12-2026", repoPath: "./Application_Form_Siva_Sakthivel.pdf", fullHtml: buildOfficialApplicationFormHtml({ positionApplied: "Operations / Program Manager", formDate: "16-12-2026", fullName: "Siva Sakthivel", presentAddress: "12/23, Vinobaj Nagar, Hasthinapuram, Chrompet, Chennai - 600064", permanentAddress: "4/187, Amman Kovil Street, Rajagopalaperi, V.K. Pudur (Tk), Tenkasi - 627861", mobile: "7904062335 / 8925871867", email: "sivasakthivelrgp@gmail.com", dob: "16-06-1995", age: "31", placeOfBirth: "Tenkasi", state: "Tamil Nadu", religion: "Hindu", caste: "Not Listed", category: "Not Listed", maritalStatus: "Married", uan: "100908205955", pan: "FDZPS2675J", smoke: "No", height: "160 cm", weight: "60 kg", bloodGroup: "B+", idMarks: "Black mole on right shoulder.", medical: "Nil", languages: "Tamil (Speak/Read/Write), English (Speak/Read/Write)", familyRows: [{ rel: "Father", name: "Shanmugaya", age: "65", qual: "8th", occ: "Farmer" }, { rel: "Mother", name: "Suganthimari", age: "60", qual: "Nil", occ: "Housewife" }, { rel: "Spouse", name: "Muthumari", age: "28", qual: "BA English", occ: "Housewife" }, { rel: "Children", name: "Ishmitha Sri (4), Thaju Sri (2)", age: "4 / 2", qual: "Nil", occ: "-" }], eduRows: [{ exam: "10th (SSLC)", inst: "Anna Boys Hr. Sec. School", board: "State Board", year: "05/2011", marks: "79%" }, { exam: "12th (HSC)", inst: "Anna Boys Hr. Sec. School", board: "State Board", year: "05/2013", marks: "59%" }, { exam: "Diploma – Automobile", inst: "MSPVL Polytechnic College, Tenkasi", board: "DOTE", year: "05/2016", marks: "91%" }, { exam: "B.Tech – Mechanical", inst: "Dr. M.G.R. Educational & Research Institute, Chennai", board: "Dr. M.G.R. University", year: "12/2026", marks: "80%" }], workRows: [{ org: "TATA STRIVE, Chennai", role: "Assistant Manager - Operations", period: "02/2024 – Present", resp: "End-to-end centre operations, NSDC/DOTE compliance, deployed 500+ interns, Apps Script master tracker.", sal: "₹72,992 / mo" }, { org: "Sharadha Skill Academy, Coimbatore", role: "Technical Trainer & Curriculum Designer", period: "05/2022 – 02/2024", resp: "Trained 400+ learners in SolidWorks, GD&T & 3D Printing (80% placement).", sal: "-" }, { org: "TVS Training & Services, Chennai", role: "Senior Technical Trainer – CNC & Quality", period: "06/2016 – 05/2022", resp: "Trained 800+ shop-floor staff; 95% TNSDC certification success.", sal: "-" }], presentPackage: "₹72,992 / mo (₹8,75,904 / annum)", expectedPresent: "Negotiable", expectedFuture: "As per discussion", joiningTime: "30 days", goalsText: "1 Yr: Deliver centre/program targets | 5 Yrs: Senior Operations/Program Manager | 10 Yrs: Regional/state-level skilling leadership.", referencesText: "1. Singathevan — Centre Manager, TATA STRIVE Chrompet (7904274375)<br>2. Preethi K — Assistant Manager, TATA STRIVE Chrompet (9566107787)" }) }
+        ];
+
+        preloadedCandidates[5].documents = [
+            { fileName: "Dhayalan_Editable_Employment_Application.pdf", docType: "Filled Application Form (PDF)", showOnMainCard: true, uploadedAt: "21-12-2026", repoPath: "./Dhayalan_Editable_Employment_Application.pdf", fullHtml: buildOfficialApplicationFormHtml({ positionApplied: "Training officer precision engineering convention and CNC", formDate: "18-12-2026", fullName: "Dhayalan N P", presentAddress: "Hosur, Tamil Nadu", permanentAddress: "Ambattur, Chennai, Tamil Nadu", mobile: "9710187724", email: "Not Listed", dob: "12-07-1999", age: "27", placeOfBirth: "Tamil Nadu", state: "Tamil Nadu", religion: "Hindu", caste: "Not Listed", category: "Not Listed", maritalStatus: "Single", uan: "Not Listed", pan: "Not Listed", smoke: "No", height: "175 cm", weight: "70 kg", bloodGroup: "O+ve", idMarks: "Not Listed", medical: "No", languages: "Tamil (Mother Tongue), English", familyRows: [{ rel: "Family", name: "To be completed in form", age: "-", qual: "-", occ: "-" }], eduRows: [{ exam: "SSLC", inst: "Govt Hr Sec School", board: "State Board", year: "2014", marks: "87%" }, { exam: "Diploma – Mechanical Engg.", inst: "Central Polytechnic College", board: "Autonomous", year: "2014–2017", marks: "80%" }, { exam: "BCA", inst: "Madras University", board: "University", year: "2021–2024", marks: "82%" }], workRows: [{ org: "Tata Electronics Pvt. Ltd.", role: "Production Engineer", period: "Jan 2024 – Present", resp: "Lead/coordinate 10 setters; production planning, operator training, Kaizen.", sal: "7.6 LPA" }, { org: "NHN Industries", role: "Production Engineer", period: "Dec 2019 – Jan 2024", resp: "CNC setter/programmer; turning & milling.", sal: "-" }, { org: "Friends Metal Ltd.", role: "Diploma Engineer Trainee", period: "Jul 2017 – Dec 2019", resp: "Production process support & quality.", sal: "-" }], presentPackage: "7.6 LPA (₹7,60,000 / annum)", expectedPresent: "10–12 LPA", expectedFuture: "10–20% (1 Yr) | Market (5 Yrs)", joiningTime: "60 days", goalsText: "1 Yr: Productivity & quality | 5 Yrs: Senior manufacturing/process role | 10 Yrs: Technical leader.", referencesText: "To be filled in form" }) }
+        ];
+
+        preloadedCandidates[6].documents = [
+            { fileName: "Arul_Updated_CV_Dec_20216.pdf", docType: "Resume (PDF)", showOnMainCard: true, uploadedAt: "21-12-2026", repoPath: "./Arul_Updated_CV_Dec_20216.pdf", fullHtml: buildOfficialResumeSheetHtml(preloadedCandidates[6]) }
+        ];
+
+        const STORAGE_VERSION = "v6_all7_supabase";
         let candidatesList = JSON.parse(localStorage.getItem('ettf_candidates_' + STORAGE_VERSION)) || preloadedCandidates;
         let activeCandidateId = localStorage.getItem('ettf_active_' + STORAGE_VERSION) || candidatesList[0].id;
 
-        function saveState() {
+        function saveState(candidateToSync = null) {
             localStorage.setItem('ettf_candidates_' + STORAGE_VERSION, JSON.stringify(candidatesList));
             localStorage.setItem('ettf_active_' + STORAGE_VERSION, activeCandidateId);
+            if (sbClient) {
+                const target = candidateToSync || getActiveCandidate();
+                syncCandidateToSupabase(target);
+            }
         }
 
         function getActiveCandidate() {
@@ -1192,9 +1127,6 @@
             return c;
         }
 
-        // =========================================================================
-        // FULL-PAGE DOCUMENT VIEWER (Opens Full PDF Iframe or Full A4 Word Sheet)
-        // =========================================================================
         async function openFullPageDocument(candidateId, docIndex) {
             const cand = candidatesList.find(c => c.id === candidateId);
             if (!cand || !cand.documents[docIndex]) return;
@@ -1209,7 +1141,6 @@
             document.getElementById('fp-doc-title').textContent = doc.fileName;
             document.getElementById('fp-doc-subtitle').textContent = `${cand.name} (${cand.position}) • ${doc.docType}`;
 
-            // Reset viewers
             pdfFrame.classList.add('hidden');
             a4Container.classList.add('hidden');
             newTabBtn.classList.add('hidden');
@@ -1217,12 +1148,24 @@
 
             const isPdf = doc.fileName.toLowerCase().endsWith('.pdf');
 
-            // Case 1: Uploaded in current browser session (has live Blob URL)
+            if (doc.storagePath && sbClient) {
+                const signedUrl = await getSignedDocUrl(doc.storagePath);
+                if (signedUrl) {
+                    currentFullViewUrl = signedUrl;
+                    newTabBtn.classList.remove('hidden');
+                    if (isPdf) {
+                        pdfFrame.src = signedUrl;
+                        pdfFrame.classList.remove('hidden');
+                        overlay.classList.remove('hidden');
+                        return;
+                    }
+                }
+            }
+
             if (doc.blobKey && sessionFileBlobs[doc.blobKey]) {
                 const blobUrl = sessionFileBlobs[doc.blobKey];
                 currentFullViewUrl = blobUrl;
                 newTabBtn.classList.remove('hidden');
-
                 if (isPdf) {
                     pdfFrame.src = blobUrl;
                     pdfFrame.classList.remove('hidden');
@@ -1230,9 +1173,7 @@
                     a4Container.innerHTML = sessionDocxHtml[doc.blobKey];
                     a4Container.classList.remove('hidden');
                 }
-            }
-            // Case 2: Preloaded file — check if the actual PDF file exists in the repository folder
-            else if (isPdf && doc.repoPath) {
+            } else if (isPdf && doc.repoPath) {
                 try {
                     const resp = await fetch(doc.repoPath, { method: 'HEAD' });
                     if (resp.ok) {
@@ -1248,9 +1189,7 @@
                     a4Container.innerHTML = doc.fullHtml || `<pre class="whitespace-pre-wrap text-xs">${doc.rawText || ''}</pre>`;
                     a4Container.classList.remove('hidden');
                 }
-            }
-            // Case 3: Word (.docx) document — render full formatted A4 sheet
-            else {
+            } else {
                 a4Container.innerHTML = doc.fullHtml || `<pre class="whitespace-pre-wrap text-xs">${doc.rawText || ''}</pre>`;
                 a4Container.classList.remove('hidden');
             }
@@ -1264,9 +1203,7 @@
         }
 
         function openCurrentDocInNewTab() {
-            if (currentFullViewUrl) {
-                window.open(currentFullViewUrl, '_blank');
-            }
+            if (currentFullViewUrl) window.open(currentFullViewUrl, '_blank');
         }
 
         function printFullPageDoc() {
@@ -1339,7 +1276,6 @@
                 }).filter(Boolean);
 
                 const digitalCharCount = pageLines.join('').replace(/\s/g, '').length;
-
                 if (digitalCharCount < 40 && window.Tesseract) {
                     if (progressCallback) progressCallback(`Running OCR on page ${pageNum} of ${pdf.numPages}...`);
                     const viewport = page.getViewport({ scale: 2.2 });
@@ -1348,18 +1284,13 @@
                     canvas.height = viewport.height;
                     const ctx = canvas.getContext('2d');
                     await page.render({ canvasContext: ctx, viewport }).promise;
-
                     const ocrResult = await Tesseract.recognize(canvas, 'eng');
-                    const ocrLines = ocrResult.data.text
-                        .split('\n')
-                        .map(l => cleanLine(l))
-                        .filter(l => l.length > 1);
+                    const ocrLines = ocrResult.data.text.split('\n').map(l => cleanLine(l)).filter(l => l.length > 1);
                     fullLines.push(...ocrLines);
                 } else {
                     fullLines.push(...pageLines);
                 }
             }
-
             return fullLines.join('\n');
         }
 
@@ -1381,7 +1312,6 @@
                     if (!/molding|resume|curriculum|summary|contact/i.test(cand)) return cand.toUpperCase();
                 }
             }
-
             const forbiddenWords = /\b(resume|cv|curriculum|vitae|summary|objective|contact|email|phone|mobile|address|experience|work|education|skills|hobbies|molding|tooling|engineering|technician|engineer|manager|analyst|officer|trainer|chennai|vellore|coimbatore|india|profile)\b/i;
             for (const l of lines.slice(0, 12)) {
                 const candidate = cleanLine(l);
@@ -1389,20 +1319,9 @@
                 if (candidate.includes('@') || /http|www\.|linkedin/i.test(candidate)) continue;
                 if (/\d{4,}/.test(candidate)) continue;
                 if (forbiddenWords.test(candidate)) continue;
-
-                if (/^[A-Z][a-zA-Z]{1,18}(?:\s+\.?[A-Z][a-zA-Z]{0,18}){0,3}\.?$/.test(candidate)) {
-                    return candidate.toUpperCase();
-                }
+                if (/^[A-Z][a-zA-Z]{1,18}(?:\s+\.?[A-Z][a-zA-Z]{0,18}){0,3}\.?$/.test(candidate)) return candidate.toUpperCase();
             }
-
-            const cleanFile = (fileName || "Candidate")
-                .replace(/\.(pdf|docx)$/i, "")
-                .replace(/^\d+[_-\s]*/, "")
-                .replace(/[_-]?resume[_-]?\d*/gi, "")
-                .replace(/[_-]?filled\s*form[_-]?\d*/gi, "")
-                .replace(/[_-]+/g, " ")
-                .trim();
-
+            const cleanFile = (fileName || "Candidate").replace(/\.(pdf|docx)$/i, "").replace(/^\d+[_-\s]*/, "").replace(/[_-]?resume[_-]?\d*/gi, "").replace(/[_-]?filled\s*form[_-]?\d*/gi, "").replace(/[_-]+/g, " ").trim();
             return (cleanFile || "Candidate").toUpperCase();
         }
 
@@ -1410,34 +1329,22 @@
             const primaryFileName = resumeFile ? resumeFile.name : formFile.name;
             const combined = normalizeSpacedWords(`${formText}\n${resumeText}`);
             const lines = combined.split('\n').map(l => cleanLine(l)).filter(Boolean);
-
-            const grab = (regex, fallback = "") => {
-                const m = combined.match(regex);
-                return m && m[1] ? cleanLine(m[1]) : fallback;
-            };
+            const grab = (regex, fallback = "") => { const m = combined.match(regex); return m && m[1] ? cleanLine(m[1]) : fallback; };
 
             const name = extractPersonName(lines, primaryFileName);
             const phone = grab(/(\+?\d{1,3}[\s-]?\d{10}|\b\d{10}\b)/, "Not Provided");
             const email = grab(/([a-zA-Z0-9._-]+@[a-zA-Z0-9._-]+\.[a-zA-Z0-9_-]+)/i, "Not Provided");
-            const cityMatch = combined.match(/\b(Chennai|Coimbatore|Vellore|Pondicherry|Sri City|Bengaluru|Hyderabad|Madurai|Mumbai|Delhi|Thiruvalam|Sulur|Sriperumbudur|Ambattur|Guindy|Tambaram|Cuddalore)\b/i);
+            const cityMatch = combined.match(/\b(Chennai|Coimbatore|Vellore|Pondicherry|Sri City|Bengaluru|Hyderabad|Madurai|Mumbai|Delhi|Thiruvalam|Sulur|Sriperumbudur|Ambattur|Guindy|Tambaram|Cuddalore|Hosur|Tenkasi|Jolarpet)\b/i);
             const location = grab(/Present Address\s*([^\n]+)/i, cityMatch ? `${cityMatch[0]}, India` : "India");
-
             const roleMatch = combined.match(/\b(Assistant Manager|Assistant Engineer|Junior Engineer|Training Officer|Technical Trainer|Senior Lecturer|Lecturer|AI Engineer|Data Analyst|Trade Analyst|Design Engineer|Production Engineer|Quality Engineer|Maintenance Engineer|Technician|Software Engineer|Engineer|Manager|Analyst|Developer)\b/i);
-            const position = grab(/Position applied for:\s*([A-Za-z\s\/]+)/i, "").replace('✓', '').trim()
-                || (roleMatch ? roleMatch[0] : "Applicant");
+            const position = grab(/Position applied for:\s*([A-Za-z\s\/]+)/i, "").replace('✓', '').trim() || (roleMatch ? roleMatch[0] : "Applicant");
 
             const dateRangeRe = /\b(?:(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s*)?(?:19|20)\d{2}\s*(?:-|–|—|to)\s*(?:(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s*)?(?:(?:19|20)\d{2}|present|current|till\s*date|now)\b/i;
             const roleKeywordRe = /\b(senior|sr\.?|junior|jr\.?|lead|principal|assistant|associate)?\s*(software|data|ai|ml|machine learning|trade|design|production|maintenance|quality|test|automation|full\s*stack|frontend|backend|cloud|devops|training|technical)?\s*(engineer|analyst|developer|officer|trainer|instructor|lecturer|technician|specialist|consultant|manager|supervisor|executive|intern|trainee)\b/i;
             const eduOnlyRe = /\b(b\.?\s*e\.?|b\.?\s*tech|m\.?\s*e\.?|m\.?\s*tech|b\.?\s*sc|m\.?\s*sc|bca|mca|mba|sslc|hsc|10th|12th|high school diploma|diploma|degree\s*:|university|institute|college|school|cgpa)\b/i;
 
-            const summaryLines = [];
-            const experienceRoles = [];
-            const educationList = [];
-            const skillLines = [];
-            const highlightLines = [];
-
-            let activeSection = "summary";
-            let currentExpCard = null;
+            const summaryLines = [], experienceRoles = [], educationList = [], skillLines = [], highlightLines = [];
+            let activeSection = "summary", currentExpCard = null;
 
             for (let i = 0; i < lines.length; i++) {
                 const line = lines[i];
@@ -1448,7 +1355,6 @@
                 if (/^(education|educational qualification|academic qualification|academic background|qualifications|professional qualification)$/.test(lowHeading)) { if (currentExpCard) { experienceRoles.push(currentExpCard); currentExpCard = null; } activeSection = "education"; continue; }
                 if (/^(skills|technical skills|core competencies|core competencies technical skills|key skills)$/.test(lowHeading)) { if (currentExpCard) { experienceRoles.push(currentExpCard); currentExpCard = null; } activeSection = "skills"; continue; }
                 if (/^(achievements|awards|certifications|certifications training|honors|projects|hobbies|interests)$/.test(lowHeading)) { if (currentExpCard) { experienceRoles.push(currentExpCard); currentExpCard = null; } activeSection = "highlights"; continue; }
-
                 if (line.includes('@') || /linkedin\.com|http/i.test(line) || /^\+?\d[\d\s-]{8,}$/.test(line) || line.toUpperCase() === name) continue;
 
                 if (eduOnlyRe.test(line) && !/worked|handled|maintained|monitored|designed|developed|trained|mentored|deliver|spearheaded/i.test(line)) {
@@ -1466,8 +1372,7 @@
                     const period = dateMatch ? dateMatch[0].trim() : "Experience";
                     const withoutDate = cleanLine(line.replace(dateRangeRe, "").replace(/\(\s*\)/g, ""));
                     const parts = withoutDate.split(/\s+(?:-|–|—)\s+|\s+at\s+/i).map(p => p.trim()).filter(Boolean);
-
-                    currentExpCard = { role: parts[0] || withoutDate || position, org: parts.slice(1).join(" • ") || "Organization", period: period, bullets: [] };
+                    currentExpCard = { role: parts[0] || withoutDate || position, org: parts.slice(1).join(" • ") || "Organization", period, bullets: [] };
                     activeSection = "experience";
                     continue;
                 }
@@ -1503,23 +1408,18 @@
                 ? experienceRoles.slice(0, 6).map(r => ({ role: r.role || position, org: r.org || "Organization", period: r.period || "Experience", highlights: r.bullets.length > 0 ? r.bullets.join(" • ") : "Responsibilities recorded in resume." }))
                 : [{ role: position, org: "Extracted from Resume", period: "Resume Overview", highlights: summary }];
 
-            const knownTools = ["SolidWorks", "AutoCAD", "NX CAD", "Mastercam", "Fusion 360", "Creo", "CATIA", "ANSYS", "CNC", "5S", "TPM", "Kaizen", "SPC", "PFMEA", "Python", "SQL", "Power BI", "Tableau", "MS Office", "Excel", "PowerPoint", "Canva"];
+            const knownTools = ["SolidWorks", "AutoCAD", "NX CAD", "Mastercam", "Fusion 360", "Creo", "CATIA", "ANSYS", "CNC", "5S", "TPM", "Kaizen", "SPC", "PFMEA", "Python", "SQL", "Power BI", "Tableau", "MS Office", "Excel", "PowerPoint", "Canva", "Google Apps Script"];
             const foundTools = knownTools.filter(t => new RegExp(`\\b${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(combined));
             const tools = foundTools.length > 0 ? foundTools : ["Engineering & Office Tools"];
-
             const skills = Array.from(new Set(skillLines.flatMap(s => s.split(/[,•]+/)).map(s => cleanLine(s)).filter(s => s.length > 2 && s.length < 70 && !/^(skills|experience|education|contact|hobbies)$/i.test(s)))).slice(0, 12);
             if (skills.length === 0) skills.push(...(foundTools.length > 0 ? foundTools : ["Domain Expertise", "Problem Solving", "Teamwork"]));
-
             const education = educationList.length > 0 ? educationList.slice(0, 6) : [{ degree: "Qualification details in uploaded resume", inst: "See Attached File", year: "Verified" }];
 
             let achievements = Array.from(new Set(highlightLines)).slice(0, 5);
-            if (achievements.length === 0) {
-                formattedExperience.forEach(exp => { if (exp.highlights && exp.highlights.length > 15) achievements.push(`${exp.role}: ${exp.highlights.split(" • ")[0]}`); });
-            }
+            if (achievements.length === 0) formattedExperience.forEach(exp => { if (exp.highlights && exp.highlights.length > 15) achievements.push(`${exp.role}: ${exp.highlights.split(" • ")[0]}`); });
             if (achievements.length === 0) achievements = [summary];
 
             const goals = [{ term: "Target Role", text: `${position} — applying ${tools.slice(0, 4).join(", ")} and core domain skills in ${location}.` }];
-
             const dob = grab(/Date of Birth\s*:?\s*([\d.-]+)/i, "N/A");
             const age = grab(/Age:\s*(\d+)/i, "");
             const blood = grab(/Blood group\s*([A-Za-z0-9\+\-]+)/i, "N/A");
@@ -1561,7 +1461,7 @@
                     docType: resumeFile.name.toLowerCase().endsWith('.docx') ? "Resume (DOCX)" : "Resume (PDF)",
                     showOnMainCard: true,
                     uploadedAt: nowStr,
-                    blobKey: blobKey,
+                    blobKey,
                     fullHtml: resumeHtml || buildOfficialResumeSheetHtml(candObj)
                 });
             }
@@ -1574,11 +1474,10 @@
                     docType: formFile.name.toLowerCase().endsWith('.pdf') ? "Filled Application Form (PDF)" : "Filled Application Form (DOCX)",
                     showOnMainCard: false,
                     uploadedAt: nowStr,
-                    blobKey: blobKey,
+                    blobKey,
                     fullHtml: formHtml || `<pre class="whitespace-pre-wrap text-xs">${formText}</pre>`
                 });
             }
-
             return candObj;
         }
 
@@ -1617,9 +1516,23 @@
 
                 const newCandidate = parseNewCandidate(resumeFile, resumeText, resumeHtml, formFile, formText, formHtml);
 
+                if (sbClient) {
+                    statusEl.textContent = "Uploading files to Supabase Storage...";
+                    if (resumeFile) {
+                        const rPath = await uploadFileToSupabase(resumeFile, newCandidate.id);
+                        const rDoc = newCandidate.documents.find(d => d.fileName === resumeFile.name);
+                        if (rDoc && rPath) rDoc.storagePath = rPath;
+                    }
+                    if (formFile) {
+                        const fPath = await uploadFileToSupabase(formFile, newCandidate.id);
+                        const fDoc = newCandidate.documents.find(d => d.fileName === formFile.name);
+                        if (fDoc && fPath) fDoc.storagePath = fPath;
+                    }
+                }
+
                 candidatesList.unshift(newCandidate);
                 activeCandidateId = newCandidate.id;
-                saveState();
+                saveState(newCandidate);
                 renderAll();
                 renderEvaluationDrawer();
 
@@ -1635,10 +1548,14 @@
             }
         }
 
-        function resetAllCandidates() {
+        async function resetAllCandidates() {
             candidatesList = JSON.parse(JSON.stringify(preloadedCandidates));
             activeCandidateId = candidatesList[0].id;
-            saveState();
+            localStorage.setItem('ettf_candidates_' + STORAGE_VERSION, JSON.stringify(candidatesList));
+            localStorage.setItem('ettf_active_' + STORAGE_VERSION, activeCandidateId);
+            if (sbClient) {
+                for (const c of candidatesList) await syncCandidateToSupabase(c);
+            }
             renderAll();
             renderCandidateDirectory();
             renderEvaluationDrawer();
@@ -1651,7 +1568,7 @@
 
         function switchCandidate(id) {
             activeCandidateId = id;
-            saveState();
+            localStorage.setItem('ettf_active_' + STORAGE_VERSION, activeCandidateId);
             renderAll();
             renderEvaluationDrawer();
         }
@@ -1664,7 +1581,9 @@
             }
             candidatesList = candidatesList.filter(c => c.id !== id);
             if (activeCandidateId === id) activeCandidateId = candidatesList[0].id;
-            saveState();
+            localStorage.setItem('ettf_candidates_' + STORAGE_VERSION, JSON.stringify(candidatesList));
+            localStorage.setItem('ettf_active_' + STORAGE_VERSION, activeCandidateId);
+            deleteCandidateFromSupabase(id);
             renderAll();
             renderEvaluationDrawer();
         }
@@ -1674,22 +1593,12 @@
             const ev = active.evaluation || createBlankEvaluation();
             document.getElementById('header-param-count').textContent = (ev.items ? ev.items.length : 0);
             document.getElementById('candidate-count-badge').textContent = candidatesList.length;
-
             const totalDocs = candidatesList.reduce((acc, c) => acc + (c.documents ? c.documents.length : 0), 0);
             document.getElementById('doc-count-badge').textContent = totalDocs;
 
             document.getElementById('quick-candidate-pills').innerHTML = candidatesList.map(c => {
                 const isSelected = c.id === active.id;
-                return `
-                    <button onclick="switchCandidate('${c.id}')" class="px-3 py-1 rounded-full text-xs font-bold transition shrink-0 cursor-pointer flex items-center gap-1.5 ${
-                        isSelected 
-                        ? 'bg-amber-400 text-slate-900 shadow-sm' 
-                        : 'bg-white/10 hover:bg-white/20 text-white'
-                    }">
-                        <span>${c.name}</span>
-                        <span class="opacity-75 text-[10px]">(${c.position})</span>
-                    </button>
-                `;
+                return `<button onclick="switchCandidate('${c.id}')" class="px-3 py-1 rounded-full text-xs font-bold transition shrink-0 cursor-pointer flex items-center gap-1.5 ${isSelected ? 'bg-amber-400 text-slate-900 shadow-sm' : 'bg-white/10 hover:bg-white/20 text-white'}"><span>${c.name}</span><span class="opacity-75 text-[10px]">(${c.position})</span></button>`;
             }).join('');
         }
 
@@ -1702,10 +1611,8 @@
             document.getElementById('cand-phone').textContent = `📞 ${d.phone}`;
             document.getElementById('cand-email').textContent = `✉️ ${d.email}`;
             document.getElementById('cand-loc').textContent = `📍 ${d.location}`;
-
             const initials = d.name.split(' ').map(w => w.replace(/[^A-Za-z]/g, '')[0] || '').join('').substring(0, 2).toUpperCase();
             document.getElementById('hero-avatar').textContent = initials || 'CN';
-
             document.getElementById('form-date').textContent = `Form Date: ${d.formDate}`;
             document.getElementById('sal-current').innerHTML = `${d.currentSalary} <span class="text-xs font-medium text-slate-500">/mo</span>`;
             document.getElementById('sal-annual').textContent = d.annualSalary;
@@ -1716,91 +1623,21 @@
 
             const visibleDocs = (d.documents || []).map((doc, idx) => ({ doc, idx })).filter(item => item.doc.showOnMainCard !== false);
             document.getElementById('inline-doc-badges').innerHTML = visibleDocs.map(({ doc, idx }) => `
-                <button onclick="openFullPageDocument('${d.id}', ${idx})" class="px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 border cursor-pointer transition min-w-0 ${
-                    doc.fileName.toLowerCase().endsWith('.pdf')
-                    ? 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100'
-                    : 'bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100'
-                }">
-                    <span>📄</span>
-                    <span class="truncate max-w-[200px]">${doc.fileName}</span>
-                    <span class="text-[10px] underline ml-1">Open Full View</span>
+                <button onclick="openFullPageDocument('${d.id}', ${idx})" class="px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 border cursor-pointer transition min-w-0 ${doc.fileName.toLowerCase().endsWith('.pdf') ? 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100' : 'bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100'}">
+                    <span>📄</span><span class="truncate max-w-[200px]">${doc.fileName}</span><span class="text-[10px] underline ml-1">Open Full View</span>
                 </button>
             `).join('');
 
-            document.getElementById('cand-achievements').innerHTML = (d.achievements || []).map(a => `
-                <li class="flex items-start gap-2 text-xs text-slate-700 bg-white p-2.5 rounded-xl border border-amber-200/60 break-words">
-                    <span class="text-amber-500 font-bold mt-0.5 shrink-0">✦</span>
-                    <span class="min-w-0">${a}</span>
-                </li>
-            `).join('');
-
-            document.getElementById('cand-goals').innerHTML = (d.goals || []).map(g => `
-                <div class="p-2.5 rounded-xl bg-purple-50/70 border border-purple-100 break-words">
-                    <span class="font-bold text-purple-700">${g.term}:</span>
-                    <span class="text-slate-600"> ${g.text}</span>
-                </div>
-            `).join('');
-
-            document.getElementById('cand-experience').innerHTML = (d.experience || []).map(exp => `
-                <div class="p-3.5 rounded-2xl bg-slate-50/90 border border-slate-200/70 hover:border-blue-300 transition min-w-0">
-                    <div class="flex flex-wrap items-start justify-between gap-1.5">
-                        <h4 class="font-display font-bold text-sm text-slate-900 break-words">${exp.role}</h4>
-                        <span class="px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700 font-bold text-[11px] shrink-0">${exp.period}</span>
-                    </div>
-                    <p class="text-xs font-semibold text-indigo-600 mt-0.5 break-words">${exp.org}</p>
-                    <p class="text-xs text-slate-600 mt-1.5 leading-relaxed break-words">${exp.highlights}</p>
-                </div>
-            `).join('');
-
-            const pillColors = [
-                'bg-pink-50 text-pink-700 border-pink-200',
-                'bg-indigo-50 text-indigo-700 border-indigo-200',
-                'bg-emerald-50 text-emerald-700 border-emerald-200',
-                'bg-amber-50 text-amber-700 border-amber-200',
-                'bg-purple-50 text-purple-700 border-purple-200'
-            ];
-            document.getElementById('cand-skills').innerHTML = (d.skills || []).map((s, i) => `
-                <span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border break-words ${pillColors[i % pillColors.length]}">${s}</span>
-            `).join('');
-
-            document.getElementById('cand-tools').innerHTML = (d.tools || []).map(t => `
-                <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-cyan-50 text-cyan-800 border border-cyan-200">${t}</span>
-            `).join('');
-
-            document.getElementById('cand-education').innerHTML = (d.education || []).map(ed => `
-                <div class="p-2.5 rounded-xl bg-teal-50/60 border border-teal-100 min-w-0">
-                    <p class="font-bold text-xs text-slate-900 break-words">${ed.degree}</p>
-                    <p class="text-[11px] text-teal-700 font-medium break-words">${ed.inst}</p>
-                    <p class="text-[11px] text-slate-500 mt-0.5">${ed.year}</p>
-                </div>
-            `).join('');
-
-            document.getElementById('cand-personal').innerHTML = (d.personal || []).map(p => `
-                <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100 min-w-0">
-                    <span class="block text-[10px] font-bold text-slate-400 uppercase">${p.label}</span>
-                    <span class="font-semibold text-slate-800 break-words">${p.val}</span>
-                </div>
-            `).join('');
-
-            document.getElementById('cand-family').innerHTML = (d.family || []).map(f => `
-                <div class="flex items-start justify-between gap-2 p-2.5 rounded-xl bg-amber-50/50 border border-amber-100 min-w-0">
-                    <div class="min-w-0">
-                        <span class="font-bold text-amber-800">${f.rel}:</span>
-                        <span class="font-semibold text-slate-800 break-words"> ${f.name}</span>
-                    </div>
-                    <span class="text-[11px] text-slate-600 font-medium shrink-0">${f.detail}</span>
-                </div>
-            `).join('');
-
-            document.getElementById('cand-references').innerHTML = (d.references || []).map(r => `
-                <div class="p-2.5 rounded-xl bg-indigo-50/50 border border-indigo-100 flex items-center justify-between gap-2 min-w-0">
-                    <div class="min-w-0">
-                        <p class="font-bold text-slate-900 truncate">${r.name}</p>
-                        <p class="text-[11px] text-slate-500 truncate">${r.pos}</p>
-                    </div>
-                    <span class="px-2.5 py-1 rounded-lg bg-white text-indigo-700 font-bold text-[11px] border border-indigo-200 shrink-0">📞 ${r.phone}</span>
-                </div>
-            `).join('');
+            document.getElementById('cand-achievements').innerHTML = (d.achievements || []).map(a => `<li class="flex items-start gap-2 text-xs text-slate-700 bg-white p-2.5 rounded-xl border border-amber-200/60 break-words"><span class="text-amber-500 font-bold mt-0.5 shrink-0">✦</span><span class="min-w-0">${a}</span></li>`).join('');
+            document.getElementById('cand-goals').innerHTML = (d.goals || []).map(g => `<div class="p-2.5 rounded-xl bg-purple-50/70 border border-purple-100 break-words"><span class="font-bold text-purple-700">${g.term}:</span><span class="text-slate-600"> ${g.text}</span></div>`).join('');
+            document.getElementById('cand-experience').innerHTML = (d.experience || []).map(exp => `<div class="p-3.5 rounded-2xl bg-slate-50/90 border border-slate-200/70 hover:border-blue-300 transition min-w-0"><div class="flex flex-wrap items-start justify-between gap-1.5"><h4 class="font-display font-bold text-sm text-slate-900 break-words">${exp.role}</h4><span class="px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700 font-bold text-[11px] shrink-0">${exp.period}</span></div><p class="text-xs font-semibold text-indigo-600 mt-0.5 break-words">${exp.org}</p><p class="text-xs text-slate-600 mt-1.5 leading-relaxed break-words">${exp.highlights}</p></div>`).join('');
+            const pillColors = ['bg-pink-50 text-pink-700 border-pink-200', 'bg-indigo-50 text-indigo-700 border-indigo-200', 'bg-emerald-50 text-emerald-700 border-emerald-200', 'bg-amber-50 text-amber-700 border-amber-200', 'bg-purple-50 text-purple-700 border-purple-200'];
+            document.getElementById('cand-skills').innerHTML = (d.skills || []).map((s, i) => `<span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border break-words ${pillColors[i % pillColors.length]}">${s}</span>`).join('');
+            document.getElementById('cand-tools').innerHTML = (d.tools || []).map(t => `<span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-cyan-50 text-cyan-800 border border-cyan-200">${t}</span>`).join('');
+            document.getElementById('cand-education').innerHTML = (d.education || []).map(ed => `<div class="p-2.5 rounded-xl bg-teal-50/60 border border-teal-100 min-w-0"><p class="font-bold text-xs text-slate-900 break-words">${ed.degree}</p><p class="text-[11px] text-teal-700 font-medium break-words">${ed.inst}</p><p class="text-[11px] text-slate-500 mt-0.5">${ed.year}</p></div>`).join('');
+            document.getElementById('cand-personal').innerHTML = (d.personal || []).map(p => `<div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100 min-w-0"><span class="block text-[10px] font-bold text-slate-400 uppercase">${p.label}</span><span class="font-semibold text-slate-800 break-words">${p.val}</span></div>`).join('');
+            document.getElementById('cand-family').innerHTML = (d.family || []).map(f => `<div class="flex items-start justify-between gap-2 p-2.5 rounded-xl bg-amber-50/50 border border-amber-100 min-w-0"><div class="min-w-0"><span class="font-bold text-amber-800">${f.rel}:</span><span class="font-semibold text-slate-800 break-words"> ${f.name}</span></div><span class="text-[11px] text-slate-600 font-medium shrink-0">${f.detail}</span></div>`).join('');
+            document.getElementById('cand-references').innerHTML = (d.references || []).map(r => `<div class="p-2.5 rounded-xl bg-indigo-50/50 border border-indigo-100 flex items-center justify-between gap-2 min-w-0"><div class="min-w-0"><p class="font-bold text-slate-900 truncate">${r.name}</p><p class="text-[11px] text-slate-500 truncate">${r.pos}</p></div><span class="px-2.5 py-1 rounded-lg bg-white text-indigo-700 font-bold text-[11px] border border-indigo-200 shrink-0">📞 ${r.phone}</span></div>`).join('');
         }
 
         function renderCandidateDirectory() {
@@ -1809,24 +1646,7 @@
             document.getElementById('candidate-directory-list').innerHTML = filtered.map(c => {
                 const isActive = c.id === activeCandidateId;
                 const dec = (c.evaluation && c.evaluation.decision) || "In Progress";
-                return `
-                    <div onclick="switchCandidate('${c.id}'); toggleDirectoryModal();" class="p-4 rounded-2xl border transition cursor-pointer flex flex-wrap items-center justify-between gap-3 ${isActive ? 'bg-indigo-50/80 border-indigo-400 shadow-xs' : 'bg-slate-50/70 border-slate-200 hover:border-indigo-300'}">
-                        <div class="flex items-center gap-3.5 min-w-0">
-                            <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-indigo-600 to-purple-600 text-white font-display font-bold flex items-center justify-center text-base shrink-0">${c.name.substring(0, 2).toUpperCase()}</div>
-                            <div class="min-w-0">
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <h4 class="font-display font-bold text-sm text-slate-900 truncate">${c.name}</h4>
-                                    <span class="px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 text-[10px] font-bold">${dec}</span>
-                                </div>
-                                <p class="text-xs font-semibold text-indigo-600 mt-0.5 truncate">${c.position} • ${c.expectedSalary}/mo Expected</p>
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <button onclick="switchCandidate('${c.id}'); toggleDirectoryModal(); openEvalSideDrawer();" class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold cursor-pointer">Open Evaluation</button>
-                            ${candidatesList.length > 1 ? `<button onclick="deleteCandidate('${c.id}', event)" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold">Delete</button>` : ''}
-                        </div>
-                    </div>
-                `;
+                return `<div onclick="switchCandidate('${c.id}'); toggleDirectoryModal();" class="p-4 rounded-2xl border transition cursor-pointer flex flex-wrap items-center justify-between gap-3 ${isActive ? 'bg-indigo-50/80 border-indigo-400 shadow-xs' : 'bg-slate-50/70 border-slate-200 hover:border-indigo-300'}"><div class="flex items-center gap-3.5 min-w-0"><div class="w-11 h-11 rounded-xl bg-gradient-to-br from-indigo-600 to-purple-600 text-white font-display font-bold flex items-center justify-center text-base shrink-0">${c.name.substring(0, 2).toUpperCase()}</div><div class="min-w-0"><div class="flex flex-wrap items-center gap-2"><h4 class="font-display font-bold text-sm text-slate-900 truncate">${c.name}</h4><span class="px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 text-[10px] font-bold">${dec}</span></div><p class="text-xs font-semibold text-indigo-600 mt-0.5 truncate">${c.position} • ${c.expectedSalary}/mo Expected</p></div></div><div class="flex items-center gap-2"><button onclick="switchCandidate('${c.id}'); toggleDirectoryModal(); openEvalSideDrawer();" class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold cursor-pointer">Open Evaluation</button>${candidatesList.length > 1 ? `<button onclick="deleteCandidate('${c.id}', event)" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold">Delete</button>` : ''}</div></div>`;
             }).join('');
         }
 
@@ -1834,43 +1654,12 @@
             const q = (document.getElementById('doc-search-input')?.value || '').toLowerCase();
             const allDocs = [];
             candidatesList.forEach(c => (c.documents || []).forEach((doc, idx) => allDocs.push({ candidateId: c.id, candidateName: c.name, position: c.position, docIndex: idx, ...doc })));
-
-            const filtered = allDocs.filter(item =>
-                item.fileName.toLowerCase().includes(q) ||
-                item.candidateName.toLowerCase().includes(q) ||
-                item.docType.toLowerCase().includes(q)
-            );
-
+            const filtered = allDocs.filter(item => item.fileName.toLowerCase().includes(q) || item.candidateName.toLowerCase().includes(q) || item.docType.toLowerCase().includes(q));
             document.getElementById('uploaded-docs-list').innerHTML = filtered.map(item => {
                 const isForm = item.docType.toLowerCase().includes('form');
                 const isPdf = item.fileName.toLowerCase().endsWith('.pdf');
-                return `
-                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
-                        <div class="flex items-center gap-3 min-w-0">
-                            <span class="w-10 h-10 rounded-xl flex items-center justify-center text-lg font-bold shrink-0 ${isForm ? 'bg-emerald-100 text-emerald-700' : (isPdf ? 'bg-rose-100 text-rose-600' : 'bg-blue-100 text-blue-600')}">
-                                ${isForm ? '📋' : '📄'}
-                            </span>
-                            <div class="min-w-0">
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <h4 class="font-bold text-sm text-slate-900 truncate">${item.fileName}</h4>
-                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${isForm ? 'bg-emerald-100 text-emerald-800' : 'bg-indigo-100 text-indigo-800'}">
-                                        ${item.docType}
-                                    </span>
-                                </div>
-                                <p class="text-xs text-slate-600 truncate mt-0.5">Candidate: <strong class="text-indigo-700">${item.candidateName}</strong> (${item.position})</p>
-                                <p class="text-[11px] text-slate-400">Added: ${item.uploadedAt}</p>
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <button onclick="openFullPageDocument('${item.candidateId}', ${item.docIndex})" class="px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold cursor-pointer shadow-2xs">
-                                ${isForm ? 'Open Full Filled Form' : 'Open Full Resume'}
-                            </button>
-                            <button onclick="switchCandidate('${item.candidateId}'); toggleDocsModal();" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer">
-                                Open Profile
-                            </button>
-                        </div>
-                    </div>
-                `;
+                const cloudBadge = item.storagePath ? `<span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">☁ Stored</span>` : '';
+                return `<div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-wrap items-center justify-between gap-3"><div class="flex items-center gap-3 min-w-0"><span class="w-10 h-10 rounded-xl flex items-center justify-center text-lg font-bold shrink-0 ${isForm ? 'bg-emerald-100 text-emerald-700' : (isPdf ? 'bg-rose-100 text-rose-600' : 'bg-blue-100 text-blue-600')}">${isForm ? '📋' : '📄'}</span><div class="min-w-0"><div class="flex flex-wrap items-center gap-2"><h4 class="font-bold text-sm text-slate-900 truncate">${item.fileName}</h4><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${isForm ? 'bg-emerald-100 text-emerald-800' : 'bg-indigo-100 text-indigo-800'}">${item.docType}</span>${cloudBadge}</div><p class="text-xs text-slate-600 truncate mt-0.5">Candidate: <strong class="text-indigo-700">${item.candidateName}</strong> (${item.position})</p><p class="text-[11px] text-slate-400">Added: ${item.uploadedAt}</p></div></div><div class="flex items-center gap-2"><button onclick="openFullPageDocument('${item.candidateId}', ${item.docIndex})" class="px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold cursor-pointer shadow-2xs">${isForm ? 'Open Full Filled Form' : 'Open Full Resume'}</button><button onclick="switchCandidate('${item.candidateId}'); toggleDocsModal();" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer">Open Profile</button></div></div>`;
             }).join('');
         }
 
@@ -1903,36 +1692,29 @@
                 const parsedItems = sentences.slice(0, 20).map((sent, idx) => {
                     const numMatch = sent.match(/\b(\d{1,3})\s*(?:marks?)?\s*$/i);
                     const hasStatus = /\b(pass|fail|pending|eligible)\b/i.test(sent);
-                    return {
-                        id: `eval-item-${idx}-${Date.now()}`,
-                        section: "Assessment Item",
-                        title: sent,
-                        prompt: "",
-                        type: numMatch ? "marks" : (hasStatus ? "status" : "notes"),
-                        maxMarks: numMatch ? parseFloat(numMatch[1]) : 10,
-                        score: "",
-                        status: "Pending",
-                        notes: ""
-                    };
+                    return { id: `eval-item-${idx}-${Date.now()}`, section: "Assessment Item", title: sent, prompt: "", type: numMatch ? "marks" : (hasStatus ? "status" : "notes"), maxMarks: numMatch ? parseFloat(numMatch[1]) : 10, score: "", status: "Pending", notes: "" };
                 });
 
                 const blobKey = "blob-" + Date.now() + "-eval";
                 sessionFileBlobs[blobKey] = URL.createObjectURL(file);
                 if (docHtml) sessionDocxHtml[blobKey] = docHtml;
 
+                const storagePath = sbClient ? await uploadFileToSupabase(file, cand.id) : null;
+
                 cand.documents.push({
                     fileName: file.name,
                     docType: isPdf ? "Assessment Form (PDF)" : "Assessment Form (DOCX)",
                     showOnMainCard: false,
                     uploadedAt: new Date().toLocaleString(),
-                    blobKey: blobKey,
+                    blobKey,
+                    storagePath,
                     fullHtml: docHtml || `<pre class="whitespace-pre-wrap text-xs">${rawText}</pre>`
                 });
 
                 cand.evaluation.formTitle = file.name.replace(/\.(docx|pdf)$/i, '');
                 cand.evaluation.sourceFileName = file.name;
                 cand.evaluation.items = parsedItems;
-                saveState();
+                saveState(cand);
                 renderAll();
                 renderEvaluationDrawer();
             } catch (err) {
@@ -1953,12 +1735,13 @@
             cand.evaluation.items.push({ id: "item-" + Date.now() + "-" + Math.floor(Math.random() * 1000), section: "Custom Interviewer Parameter", title: title || "Custom Question", prompt, type, maxMarks, score: "", status: "Pending", notes: "" });
             document.getElementById('custom-param-name').value = "";
             document.getElementById('custom-param-question').value = "";
-            saveState(); renderEvaluationDrawer(); renderNavigationBars();
+            saveState(cand); renderEvaluationDrawer(); renderNavigationBars();
         }
-        function updateItemField(itemId, field, value) { const cand = getActiveCandidate(); const item = cand.evaluation.items.find(i => i.id === itemId); if (item) { item[field] = value; saveState(); if (field === 'score') renderEvaluationDrawer(); } }
-        function deleteEvaluationItem(itemId) { const cand = getActiveCandidate(); cand.evaluation.items = cand.evaluation.items.filter(i => i.id !== itemId); saveState(); renderEvaluationDrawer(); renderNavigationBars(); }
-        function clearAllEvaluationItems() { const cand = getActiveCandidate(); cand.evaluation.items = []; cand.evaluation.sourceFileName = ""; cand.evaluation.formTitle = "Interviewer Evaluation Sheet"; saveState(); renderEvaluationDrawer(); renderNavigationBars(); }
-        function saveEvalMeta() { const cand = getActiveCandidate(); cand.evaluation.evalDate = document.getElementById('ctx-eval-date').value; cand.evaluation.interviewerName = document.getElementById('eval-interviewer-name').value; cand.evaluation.decision = document.getElementById('eval-overall-decision').value; cand.evaluation.overallNotes = document.getElementById('eval-overall-notes').value; saveState(); }
+        function updateItemField(itemId, field, value) { const cand = getActiveCandidate(); const item = cand.evaluation.items.find(i => i.id === itemId); if (item) { item[field] = value; saveState(cand); if (field === 'score') renderEvaluationDrawer(); } }
+        function deleteEvaluationItem(itemId) { const cand = getActiveCandidate(); cand.evaluation.items = cand.evaluation.items.filter(i => i.id !== itemId); saveState(cand); renderEvaluationDrawer(); renderNavigationBars(); }
+        function clearAllEvaluationItems() { const cand = getActiveCandidate(); cand.evaluation.items = []; cand.evaluation.sourceFileName = ""; cand.evaluation.formTitle = "Interviewer Evaluation Sheet"; saveState(cand); renderEvaluationDrawer(); renderNavigationBars(); }
+        function saveEvalMeta() { const cand = getActiveCandidate(); cand.evaluation.evalDate = document.getElementById('ctx-eval-date').value; cand.evaluation.interviewerName = document.getElementById('eval-interviewer-name').value; cand.evaluation.decision = document.getElementById('eval-overall-decision').value; cand.evaluation.overallNotes = document.getElementById('eval-overall-notes').value; saveState(cand); }
+
         function renderEvaluationDrawer() {
             const cand = getActiveCandidate(); const ev = cand.evaluation;
             document.getElementById('drawer-form-title').textContent = ev.formTitle || "Interviewer Evaluation Sheet";
@@ -2020,6 +1803,7 @@
         }
 
         renderAll();
+        loadCandidatesFromSupabase();
     </script>
 </body>
 </html>
