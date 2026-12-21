@@ -82,7 +82,7 @@
                 <div class="min-w-0">
                     <div class="flex items-center gap-2">
                         <h1 class="font-display font-bold text-lg sm:text-xl tracking-tight leading-none truncate">ETTF Hiring Dashboard</h1>
-                        <span id="db-status-badge" class="px-2 py-0.5 rounded-full bg-slate-900/40 border border-white/20 text-[10px] font-bold text-amber-200 whitespace-nowrap">Local Mode</span>
+                        <span id="db-status-badge" class="px-2 py-0.5 rounded-full bg-slate-900/40 border border-white/20 text-[10px] font-bold text-amber-200 whitespace-nowrap" title="">Local Mode</span>
                     </div>
                     <p class="text-[11px] text-indigo-100 mt-0.5 truncate">Candidate Profiles, Full-Page Documents & Interviewer Evaluation</p>
                 </div>
@@ -492,7 +492,7 @@
         pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
         // =========================================================================
-        // SUPABASE CONFIGURATION — Replace these two values with your project keys
+        // SUPABASE CONFIGURATION
         // =========================================================================
         const SUPABASE_URL = "https://httagjxaklfbjrfrppam.supabase.co";
         const SUPABASE_ANON_KEY = "sb_publishable_JMinvOQ7MJ4U58MVh4ETTQ_Mw6NWypz";
@@ -507,10 +507,11 @@
             ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
             : null;
 
-        function setDbStatus(text, isOnline) {
+        function setDbStatus(text, isOnline, titleText = "") {
             const badge = document.getElementById('db-status-badge');
             if (!badge) return;
             badge.textContent = text;
+            badge.title = titleText || text;
             badge.className = isOnline
                 ? "px-2 py-0.5 rounded-full bg-emerald-400/25 border border-emerald-200/50 text-[10px] font-bold text-emerald-100 whitespace-nowrap"
                 : "px-2 py-0.5 rounded-full bg-slate-900/40 border border-white/20 text-[10px] font-bold text-amber-200 whitespace-nowrap";
@@ -551,16 +552,23 @@
                         data: cand,
                         updated_at: new Date().toISOString()
                     }, { onConflict: 'id' });
-                if (!error) setDbStatus("☁ Supabase Synced", true);
+                if (error) {
+                    console.error("Supabase sync error:", error);
+                    setDbStatus("⚠ " + (error.message || "Sync Error"), false, JSON.stringify(error));
+                } else {
+                    setDbStatus("☁ Supabase Synced", true);
+                }
             } catch (err) {
                 console.warn("Supabase sync failed:", err);
+                setDbStatus("⚠ " + (err.message || "Sync Failed"), false);
             }
         }
 
         async function deleteCandidateFromSupabase(id) {
             if (!sbClient) return;
             try {
-                await sbClient.from('ettf_candidates').delete().eq('id', id);
+                const { error } = await sbClient.from('ettf_candidates').delete().eq('id', id);
+                if (error) console.warn("Supabase delete failed:", error.message);
             } catch (err) {
                 console.warn("Supabase delete failed:", err);
             }
@@ -578,7 +586,8 @@
                     .order('updated_at', { ascending: false });
 
                 if (error) {
-                    setDbStatus("⚠ DB Error (Local Fallback)", false);
+                    console.error("Supabase load error:", error);
+                    setDbStatus("⚠ " + (error.message || "DB Error"), false, JSON.stringify(error));
                     return;
                 }
 
@@ -598,7 +607,8 @@
                 }
                 setDbStatus("☁ Supabase Connected", true);
             } catch (err) {
-                setDbStatus("⚠ Offline (Local Mode)", false);
+                console.error("Supabase connection error:", err);
+                setDbStatus("⚠ " + (err.message || "Offline (Local Mode)"), false);
             }
         }
 
@@ -1073,7 +1083,6 @@
             }
         ];
 
-        // Attach Documents for all 7 candidates
         preloadedCandidates[0].documents = [
             { fileName: "1_YOGARAJAN_Resume_2.pdf", docType: "Resume (PDF)", showOnMainCard: true, uploadedAt: "16-12-2026 03:30 PM", repoPath: "./1_YOGARAJAN_Resume_2.pdf", fullHtml: buildOfficialResumeSheetHtml(preloadedCandidates[0]) },
             { fileName: "1_YOGARAJAN B _filled form_2.docx", docType: "Filled Application Form (DOCX)", showOnMainCard: false, uploadedAt: "16-12-2026 03:49 PM", repoPath: "./1_YOGARAJAN B _filled form_2.docx", fullHtml: buildOfficialApplicationFormHtml({ positionApplied: "Training Officer", formDate: "10-12-2026", fullName: "Mr. Yogarajan B", presentAddress: "382, Thattanguttai Village, Melmuttukur Post, Gudiyatham Tk, Vellore – 635806", permanentAddress: "382, Thattanguttai Village, Melmuttukur Post, Gudiyatham Tk, Vellore – 635806", mobile: "8946017084", email: "yogarajanbaskar@gmail.com", dob: "05-01-2000", age: "26", placeOfBirth: "Gudiyatham (GH)", state: "Tamil Nadu", religion: "Hindu", caste: "Vanniyar", category: "MBC(V)", maritalStatus: "Single", uan: "101597955382", pan: "AZWPY1490P", smoke: "No", height: "173 cm", weight: "76 kg", bloodGroup: "B+Ve", idMarks: "1. A Birthmark (Mole) on the Right Shoulder.<br>2. A Scar Mark on the Left Middle Finger.", medical: "No major surgery, recent illness or chronic disease.", languages: "Tamil (Speak/Read/Write), English (Speak/Read/Write), Hindi (Speak)", familyRows: [{ rel: "Father", name: "Baskar M", age: "63", qual: "5th", occ: "Mason (₹1L)" }, { rel: "Mother", name: "Geetha B", age: "51", qual: "10th", occ: "Housewife" }, { rel: "Sister", name: "Yamuna B", age: "31", qual: "B.E (ECE)", occ: "Married" }, { rel: "Sister", name: "Kaviya B", age: "16", qual: "B.Sc (CS)", occ: "Studying" }], eduRows: [{ exam: "SSLC", inst: "National Higher Sec School", board: "State Board", year: "03-2015", marks: "70%" }, { exam: "Diploma", inst: "NTTF – Vellore (Tool & Die Making)", board: "NTTF", year: "06-2017 to 06-2020", marks: "CGPA: 7.23" }, { exam: "Diploma", inst: "CADD Centre, Gudiyatham (Product Design)", board: "CADD", year: "11-2021 to 02-2022", marks: "Completed" }], workRows: [{ org: "NTTF", role: "Training Officer", period: "05-2025 – 12-2026", resp: "Theory, practical & workshop training; CUMI & DOTE projects; CCQCC teams.", sal: "₹29,054 / mo" }], presentPackage: "₹29,054 / mo (₹3,78,784 / annum)", expectedPresent: "₹42,000 p.m.", expectedFuture: "₹63,000 p.m. (1 Yr) | ₹1,00,000 p.m. (5 Yrs)", joiningTime: "Ready to Join", goalsText: "1 Yr: Strengthen engineering design & training | 5 Yrs: Senior technical role | 10 Yrs: Leadership role.", referencesText: "1. Mr. Gopalakrishnan S — NTTF Vellore (9940303612)<br>2. Mr. Chezian — Extreme Coatings (9843796118)<br>3. Ms. Pavithra — NTTF Vellore (9384389056)" }) }
